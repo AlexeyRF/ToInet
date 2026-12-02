@@ -220,7 +220,7 @@ yzapyc.dellad.ru; zapravdu.ru; zionwarriors.7fi.ru;
 		</Rule>
 		<Rule enabled="true">
 			<Action type="Direct" />
-			<Applications>"NVIDIA App.exe";*Photoshop*\*;widgets.exe;onenote.exe;searchhost.exe;lsass.exe;studio64.exe;systemsettings.exe;*NVIDIA*;steam.exe;steamwebhelper.exe;qbittorrent.exe;telegram.exe;ciadpi.exe;tor.exe;lyrebird.exe;pythonw.exe;svchost.exe;setup.exe;sing-box.exe;rpi-imager.exe;zdpi.exe;*.app.exe;msedgewebview2.exe;minecraft.exe;onenote.exe;"onenote.exe";onenotecapture.exe;onenotecapture.exe;opera*.exe;steam.exe
+			<Applications>DLBBProxy.exe;*DLBBProxy*;python.exe;"NVIDIA App.exe";*Photoshop*\*;widgets.exe;onenote.exe;searchhost.exe;lsass.exe;studio64.exe;systemsettings.exe;*NVIDIA*;steam.exe;steamwebhelper.exe;qbittorrent.exe;telegram.exe;ciadpi.exe;tor.exe;lyrebird.exe;pythonw.exe;svchost.exe;setup.exe;sing-box.exe;rpi-imager.exe;zdpi.exe;*.app.exe;msedgewebview2.exe;minecraft.exe;onenote.exe;"onenote.exe";onenotecapture.exe;onenotecapture.exe;opera*.exe;steam.exe
 </Applications>
 			<Name>Apps_direct</Name>
 		</Rule>

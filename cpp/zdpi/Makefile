@@ -1,6 +1,5 @@
 CC ?= gcc
 CFLAGS ?= -O2 -Wall -Isrc
-LDFLAGS = -lws2_32 -lmswsock -ladvapi32
 
 SRCS = src/conev.c \
        src/desync.c \
@@ -23,7 +22,18 @@ SRCS = src/conev.c \
        src/crypto/usha.c
 
 OBJS = $(SRCS:.c=.o)
-TARGET = zdpi.exe
+
+ifeq ($(OS),Windows_NT)
+    LDFLAGS = -lws2_32 -lmswsock -ladvapi32
+    TARGET = zdpi.exe
+    RM = cmd /C del /F /Q
+    FIXPATH = $(subst /,\,$1)
+else
+    LDFLAGS = -pthread
+    TARGET = zdpi
+    RM = rm -f
+    FIXPATH = $1
+endif
 
 all: $(TARGET)
 
@@ -32,14 +42,6 @@ $(TARGET): $(OBJS)
 
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
-
-ifeq ($(OS),Windows_NT)
-    RM = cmd /C del /F /Q
-    FIXPATH = $(subst /,\,$1)
-else
-    RM = rm -f
-    FIXPATH = $1
-endif
 
 clean:
 	-$(RM) $(call FIXPATH,$(OBJS)) $(TARGET)

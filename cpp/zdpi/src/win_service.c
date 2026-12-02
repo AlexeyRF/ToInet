@@ -1,5 +1,6 @@
 #include "win_service.h"
 
+#ifdef _WIN32
 #include <windows.h>
 
 #define SERVICE_NAME "ByeDPI"
@@ -78,3 +79,10 @@ int register_winsvc(int argc, char *argv[])
         
     return StartServiceCtrlDispatcher(ServiceTable);
 }
+#else
+int register_winsvc(int argc __attribute__((unused)), char *argv[] __attribute__((unused)))
+{
+    return 0;
+}
+#endif
+

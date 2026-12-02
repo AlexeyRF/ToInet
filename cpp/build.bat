@@ -64,7 +64,13 @@ if not "%VS_VCVARS%"=="" (
     cl.exe /nologo /O2 /EHsc /W3 /std:c++17 /utf-8 /DUNICODE /D_UNICODE /Fo:"%~dp0app_log_window.obj" "%~dp0app_log_window.cpp" /Fe:"%~dp0..\bin\app_log_window.exe" /link user32.lib gdi32.lib comctl32.lib dwmapi.lib uxtheme.lib shell32.lib /SUBSYSTEM:WINDOWS
     echo Compiling byedpi_tester.exe...
     cl.exe /nologo /O2 /EHsc /W3 /std:c++17 /utf-8 /DUNICODE /D_UNICODE /Fo:"%~dp0byedpi_tester.obj" "%~dp0byedpi_tester.cpp" /Fe:"%~dp0..\bin\byedpi_tester.exe" /link ws2_32.lib secur32.lib crypt32.lib user32.lib gdi32.lib comdlg32.lib comctl32.lib dwmapi.lib uxtheme.lib shell32.lib /SUBSYSTEM:WINDOWS
-    del /q "%~dp0*.obj" "%~dp0tgws\*.obj" "%~dp0ssh_tunnel\obj\*.obj" "%~dp0..\bin\*.lib" "%~dp0..\bin\*.exp" 2>nul
+    echo Compiling vless_settings.exe...
+    cl.exe /nologo /O2 /EHsc /W3 /std:c++17 /utf-8 /DUNICODE /D_UNICODE /I"%~dp0toinet" /Fo:"%~dp0toinet/" "%~dp0vless_settings.cpp" "%~dp0toinet\utils.cpp" "%~dp0toinet\config.cpp" /Fe:"%~dp0..\bin\vless_settings.exe" /link ws2_32.lib wininet.lib advapi32.lib ole32.lib user32.lib gdi32.lib comctl32.lib dwmapi.lib uxtheme.lib shell32.lib /SUBSYSTEM:WINDOWS
+    echo Compiling maestro.exe...
+    cl.exe /nologo /O2 /EHsc /W3 /std:c++17 /utf-8 /DUNICODE /D_UNICODE /I"%~dp0toinet" /Fo:"%~dp0toinet/" "%~dp0maestro.cpp" "%~dp0toinet\utils.cpp" "%~dp0toinet\config.cpp" /Fe:"%~dp0..\bin\maestro.exe" /link ws2_32.lib wininet.lib advapi32.lib ole32.lib user32.lib gdi32.lib comctl32.lib dwmapi.lib uxtheme.lib shell32.lib /SUBSYSTEM:WINDOWS
+    echo Compiling ToInet.exe...
+    cl.exe /nologo /O2 /EHsc /W3 /std:c++17 /utf-8 /DUNICODE /D_UNICODE /I"%~dp0toinet" /Fo:"%~dp0toinet/" "%~dp0toinet\main.cpp" "%~dp0toinet\utils.cpp" "%~dp0toinet\config.cpp" "%~dp0toinet\managers.cpp" "%~dp0toinet\controller.cpp" "%~dp0toinet\ui.cpp" /Fe:"%~dp0..\ToInet.exe" /link ws2_32.lib wininet.lib advapi32.lib ole32.lib user32.lib gdi32.lib comctl32.lib dwmapi.lib uxtheme.lib shell32.lib /SUBSYSTEM:WINDOWS
+    del /q "%~dp0*.obj" "%~dp0toinet\*.obj" "%~dp0tgws\*.obj" "%~dp0ssh_tunnel\obj\*.obj" "%~dp0..\bin\*.lib" "%~dp0..\bin\*.exp" 2>nul
     del /q "%~dp0..\*.obj" "cpller.obj" "gatik.obj" "ssh_tunnel.obj" "programs_settings.obj" "tgws_settings.obj" "edit_bridges.obj" "ssh_settings.obj" "opera_settings.obj" "rules_editor.obj" "autostart_settings.obj" "tgws_accel.obj" "zdpi_ml_optimizer.obj" "app_log_window.obj" "byedpi_tester.obj" *.obj 2>nul
     echo Done!
 ) else (
@@ -86,6 +92,9 @@ if not "%VS_VCVARS%"=="" (
     g++ -O2 -std=c++17 "%~dp0zdpi_ml_optimizer.cpp" -o "%~dp0..\bin\zdpi_ml_optimizer.exe"
     g++ -O2 -std=c++17 -municode -mwindows "%~dp0app_log_window.cpp" -o "%~dp0..\bin\app_log_window.exe" -luser32 -lgdi32 -lcomctl32 -ldwmapi -luxtheme -lshell32
     g++ -O2 -std=c++17 -municode -mwindows "%~dp0byedpi_tester.cpp" -o "%~dp0..\bin\byedpi_tester.exe" -lws2_32 -lsecur32 -lcrypt32 -luser32 -lgdi32 -lcomdlg32 -lcomctl32 -ldwmapi -luxtheme -lshell32
+    g++ -O2 -std=c++17 -municode -mwindows -I"%~dp0toinet" "%~dp0vless_settings.cpp" "%~dp0toinet\utils.cpp" "%~dp0toinet\config.cpp" -o "%~dp0..\bin\vless_settings.exe" -lws2_32 -lwininet -ladvapi32 -lole32 -luser32 -lgdi32 -lcomctl32 -ldwmapi -luxtheme -lshell32
+    g++ -O2 -std=c++17 -municode -mwindows -I"%~dp0toinet" "%~dp0maestro.cpp" "%~dp0toinet\utils.cpp" "%~dp0toinet\config.cpp" -o "%~dp0..\bin\maestro.exe" -lws2_32 -lwininet -ladvapi32 -lole32 -luser32 -lgdi32 -lcomctl32 -ldwmapi -luxtheme -lshell32
+    g++ -O2 -std=c++17 -municode -mwindows -I"%~dp0toinet" "%~dp0toinet\main.cpp" "%~dp0toinet\utils.cpp" "%~dp0toinet\config.cpp" "%~dp0toinet\managers.cpp" "%~dp0toinet\controller.cpp" "%~dp0toinet\ui.cpp" -o "%~dp0..\ToInet.exe" -lws2_32 -lwininet -ladvapi32 -lole32 -luser32 -lgdi32 -lcomctl32 -ldwmapi -luxtheme -lshell32
     g++ -O2 -std=c++17 -mavx2 "%~dp0tgws\*.cpp" -o "%~dp0..\bin\tgws.new.exe" -lws2_32 -lsecur32 -lcrypt32 -lbcrypt
     if exist "%~dp0..\bin\tgws.new.exe" (
         move /y "%~dp0..\bin\tgws.exe" "%~dp0..\bin\tgws.old" >nul 2>&1
