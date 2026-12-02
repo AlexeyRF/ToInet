@@ -401,11 +401,12 @@ class EasyModeController(QObject):
             except Exception:
                 pass
         if not strategies:
-            try:
-                from byedpi.byedpi_tester import DEFAULT_STRATEGIES
-                strategies = list(DEFAULT_STRATEGIES)
-            except Exception:
-                return
+            strategies = [
+                "--dpi-desync=fake,split2 --dpi-desync-split-pos=midsld --dpi-desync-fake-tls=google --dpi-desync-ttl=3 --quic-drop",
+                "--dpi-desync=fake,split2 --dpi-desync-split-pos=midsld --dpi-desync-fake-tls=kyber --dpi-desync-ttl=3 --quic-drop",
+                "--dpi-desync=fake,disorder2 --dpi-desync-split-pos=1 --dpi-desync-ttl=3 --quic-drop",
+                "--dpi-desync=fakedsplit --dpi-desync-split-pos=midsld --dpi-desync-ttl=3 --quic-drop",
+            ]
 
         # Score current strategy first
         current_params = " ".join(m.byedpi_manager.get_params())

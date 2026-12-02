@@ -267,7 +267,9 @@ class ByeDPIManager(QObject):
         # Tester Button
         tester_btn = QPushButton("Запустить Тестер (zDPI Strategy Tester)")
         def run_tester():
-            subprocess.Popen([sys.executable, os.path.join("ui", "byedpi_tester_gui.pyw")], creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
+            from managers.system_utils import get_base_dir
+            exe = os.path.join(get_base_dir(), "bin", "byedpi_tester.exe")
+            subprocess.Popen([exe], cwd=get_base_dir(), creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
         tester_btn.clicked.connect(run_tester)
         
         save_btn = QPushButton("Сохранить")

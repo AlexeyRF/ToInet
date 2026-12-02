@@ -526,8 +526,9 @@ def compile_exe():
         "managers.torchok", "managers.opera_manager", "managers.vless_manager",
         "managers.mode_manager", "managers.evpn_manager", "managers.ext_manager",
         "managers.ssh_manager", "managers.dependencies", "managers.runtime_patch", "managers.service_controller",
-        "ui.app_log_window", "ui.window_ui", "ui.tray_menu",
-        "ui.byedpi_tester_gui", "ui.maestro",
+        "managers.easy_mode",
+        "ui.window_ui", "ui.tray_menu",
+        "ui.maestro",
         "managers.tgws_manager"
     ]
     for hi in hidden_imports:
@@ -664,8 +665,9 @@ def build_onefile_release():
         "managers.torchok", "managers.opera_manager", "managers.vless_manager",
         "managers.mode_manager", "managers.evpn_manager", "managers.ext_manager",
         "managers.ssh_manager", "managers.dependencies", "managers.runtime_patch", "managers.service_controller",
-        "ui.app_log_window", "ui.window_ui", "ui.tray_menu",
-        "ui.byedpi_tester_gui", "ui.maestro",
+        "managers.easy_mode",
+        "ui.window_ui", "ui.tray_menu",
+        "ui.maestro",
         "managers.tgws_manager"
     ]
     for hi in hidden_imports:

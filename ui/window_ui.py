@@ -753,7 +753,8 @@ class MainWindow(QMainWindow):
 
         # 1. zDPI
         def open_bd_tester():
-            subprocess.Popen([sys.executable, "ui/byedpi_tester_gui.pyw"])
+            exe = os.path.join(m.CURRENT_DIR, "bin", "byedpi_tester.exe")
+            subprocess.Popen([exe], cwd=m.CURRENT_DIR, creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
         bd_test_btn = make_prov_btn(T("Тестер стратегий", "Strategy Tester"), open_bd_tester)
 
         def restart_bd():

@@ -13,7 +13,6 @@ from PySide6.QtWidgets import QApplication, QSystemTrayIcon, QMenu
 from PySide6.QtGui import QIcon, QPixmap, QCursor
 from PySide6.QtCore import Qt, QTimer
 
-from ui.app_log_window import setup_logging, OutputLogger, AppLogWindow
 from managers import config_manager
 from managers import system_utils as utils
 from managers import system_utils as lang
@@ -126,7 +125,50 @@ def create_tray_menu():
     
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(bool(easy_mode))
-    app_log_window = setup_logging()
+
+    class _FileLogger:
+        def __init__(self, orig, log_path):
+            self._orig = orig
+            self._log_path = log_path
+            self._cnt = 0
+        def write(self, text):
+            if self._orig:
+                try: self._orig.write(text); self._orig.flush()
+                except Exception: pass
+            if text:
+                try:
+                    with open(self._log_path, "a", encoding="utf-8") as f:
+                        f.write(text)
+                    self._cnt += 1
+                    if self._cnt >= 500:
+                        self._cnt = 0
+                        utils.clean_logs(os.path.dirname(self._log_path))
+                except Exception: pass
+        def flush(self):
+            if self._orig:
+                try: self._orig.flush()
+                except Exception: pass
+
+    class _NativeLogWindowProxy:
+        def show(self):
+            exe = os.path.join(CURRENT_DIR, "bin", "app_log_window.exe")
+            if os.path.exists(exe):
+                subprocess.Popen([exe], cwd=CURRENT_DIR, creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
+
+    logs_dir = os.path.join(CURRENT_DIR, "logs")
+    os.makedirs(logs_dir, exist_ok=True)
+    app_log_path = os.path.join(logs_dir, "app.log")
+    try:
+        with open(app_log_path, "w", encoding="utf-8") as f:
+            f.write("")
+    except Exception:
+        pass
+    if not isinstance(sys.stdout, _FileLogger):
+        sys.stdout = _FileLogger(sys.stdout, app_log_path)
+    if not isinstance(sys.stderr, _FileLogger):
+        sys.stderr = _FileLogger(sys.stderr, app_log_path)
+    app_log_window = _NativeLogWindowProxy()
+    print('[LOG] Система логирования инициализирована.')
 
     def handle_unhandled_exception(exc_type, exc_value, exc_traceback):
         if issubclass(exc_type, KeyboardInterrupt):
