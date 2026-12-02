@@ -60,8 +60,12 @@ if not "%VS_VCVARS%"=="" (
     )
     echo Compiling zdpi_ml_optimizer.exe...
     cl.exe /nologo /O2 /EHsc /W3 /std:c++17 /utf-8 /Fo:"%~dp0zdpi_ml_optimizer.obj" "%~dp0zdpi_ml_optimizer.cpp" /Fe:"%~dp0..\bin\zdpi_ml_optimizer.exe"
+    echo Compiling app_log_window.exe...
+    cl.exe /nologo /O2 /EHsc /W3 /std:c++17 /utf-8 /DUNICODE /D_UNICODE /Fo:"%~dp0app_log_window.obj" "%~dp0app_log_window.cpp" /Fe:"%~dp0..\bin\app_log_window.exe" /link user32.lib gdi32.lib comctl32.lib dwmapi.lib uxtheme.lib shell32.lib /SUBSYSTEM:WINDOWS
+    echo Compiling byedpi_tester.exe...
+    cl.exe /nologo /O2 /EHsc /W3 /std:c++17 /utf-8 /DUNICODE /D_UNICODE /Fo:"%~dp0byedpi_tester.obj" "%~dp0byedpi_tester.cpp" /Fe:"%~dp0..\bin\byedpi_tester.exe" /link ws2_32.lib secur32.lib crypt32.lib user32.lib gdi32.lib comdlg32.lib comctl32.lib dwmapi.lib uxtheme.lib shell32.lib /SUBSYSTEM:WINDOWS
     del /q "%~dp0*.obj" "%~dp0tgws\*.obj" "%~dp0ssh_tunnel\obj\*.obj" "%~dp0..\bin\*.lib" "%~dp0..\bin\*.exp" 2>nul
-    del /q "%~dp0..\*.obj" "cpller.obj" "gatik.obj" "ssh_tunnel.obj" "programs_settings.obj" "tgws_settings.obj" "edit_bridges.obj" "ssh_settings.obj" "opera_settings.obj" "rules_editor.obj" "autostart_settings.obj" "tgws_accel.obj" "zdpi_ml_optimizer.obj" *.obj 2>nul
+    del /q "%~dp0..\*.obj" "cpller.obj" "gatik.obj" "ssh_tunnel.obj" "programs_settings.obj" "tgws_settings.obj" "edit_bridges.obj" "ssh_settings.obj" "opera_settings.obj" "rules_editor.obj" "autostart_settings.obj" "tgws_accel.obj" "zdpi_ml_optimizer.obj" "app_log_window.obj" "byedpi_tester.obj" *.obj 2>nul
     echo Done!
 ) else (
     echo MSVC vcvars64.bat not found. Trying g++...
@@ -80,6 +84,8 @@ if not "%VS_VCVARS%"=="" (
     g++ -O2 -std=c++17 -municode -mwindows "%~dp0rules_editor.cpp" -o "%~dp0..\bin\rules_editor.exe" -luser32 -lgdi32 -lcomdlg32 -lcomctl32 -ldwmapi -luxtheme -lshell32
     g++ -O2 -std=c++17 -municode -mwindows "%~dp0autostart_settings.cpp" -o "%~dp0..\bin\autostart_settings.exe" -luser32 -lgdi32 -lcomdlg32 -lcomctl32 -ldwmapi -luxtheme -ladvapi32 -lshell32
     g++ -O2 -std=c++17 "%~dp0zdpi_ml_optimizer.cpp" -o "%~dp0..\bin\zdpi_ml_optimizer.exe"
+    g++ -O2 -std=c++17 -municode -mwindows "%~dp0app_log_window.cpp" -o "%~dp0..\bin\app_log_window.exe" -luser32 -lgdi32 -lcomctl32 -ldwmapi -luxtheme -lshell32
+    g++ -O2 -std=c++17 -municode -mwindows "%~dp0byedpi_tester.cpp" -o "%~dp0..\bin\byedpi_tester.exe" -lws2_32 -lsecur32 -lcrypt32 -luser32 -lgdi32 -lcomdlg32 -lcomctl32 -ldwmapi -luxtheme -lshell32
     g++ -O2 -std=c++17 -mavx2 "%~dp0tgws\*.cpp" -o "%~dp0..\bin\tgws.new.exe" -lws2_32 -lsecur32 -lcrypt32 -lbcrypt
     if exist "%~dp0..\bin\tgws.new.exe" (
         move /y "%~dp0..\bin\tgws.exe" "%~dp0..\bin\tgws.old" >nul 2>&1
