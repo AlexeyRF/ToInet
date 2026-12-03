@@ -410,13 +410,13 @@ void RelaunchAsAdmin() {
 
 void SetDns(const std::string& preset) {
     std::string p1, p2;
-    if (preset == "comms") { p1 = "8.8.8.8"; p2 = "1.1.1.1"; }
+    if (preset == "comms") { p1 = "83.220.169.155"; p2 = "212.109.195.93"; }
     else if (preset == "google") { p1 = "8.8.8.8"; p2 = "8.8.4.4"; }
     else if (preset == "cloudflare") { p1 = "1.1.1.1"; p2 = "1.0.0.1"; }
 
     const wchar_t* ifaces[] = { L"Ethernet", L"Wi-Fi", L"Беспроводная сеть", L"Подключение по локальной сети" };
     for (const wchar_t* iface : ifaces) {
-        if (preset == "auto") {
+        if (preset == "auto" || preset == "reset") {
             RunHiddenWait(std::wstring(L"netsh interface ip set dns name=\"") + iface + L"\" dhcp", 3000);
         } else if (!p1.empty()) {
             RunHiddenWait(std::wstring(L"netsh interface ip set dns name=\"") + iface + L"\" static " + Utf8ToUtf16(p1), 3000);
@@ -457,9 +457,9 @@ bool SetAutorun(bool enable) {
     bool ok = false;
     if (enable) {
         std::wstring val = L"\"" + GetAppPath() + L"\"";
-        ok = RegSetValueExW(hKey, L"ToInet-MAX", 0, REG_SZ, (const BYTE*)val.c_str(), (DWORD)((val.size() + 1) * sizeof(wchar_t))) == ERROR_SUCCESS;
+        ok = RegSetValueExW(hKey, L"ToInet", 0, REG_SZ, (const BYTE*)val.c_str(), (DWORD)((val.size() + 1) * sizeof(wchar_t))) == ERROR_SUCCESS;
     } else {
-        LSTATUS st = RegDeleteValueW(hKey, L"ToInet-MAX");
+        LSTATUS st = RegDeleteValueW(hKey, L"ToInet");
         ok = (st == ERROR_SUCCESS || st == ERROR_FILE_NOT_FOUND);
     }
     RegCloseKey(hKey);
@@ -471,7 +471,7 @@ bool IsAutorunEnabled() {
     if (RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", 0, KEY_READ, &hKey) != ERROR_SUCCESS)
         return false;
     DWORD type = 0, cb = 0;
-    bool exists = (RegQueryValueExW(hKey, L"ToInet-MAX", nullptr, &type, nullptr, &cb) == ERROR_SUCCESS);
+    bool exists = (RegQueryValueExW(hKey, L"ToInet", nullptr, &type, nullptr, &cb) == ERROR_SUCCESS);
     RegCloseKey(hKey);
     return exists;
 }
@@ -488,7 +488,7 @@ void CreateDesktopShortcut() {
             if (FileExistsW(ico)) psl->SetIconLocation(ico.c_str(), 0);
             IPersistFile* ppf = nullptr;
             if (SUCCEEDED(psl->QueryInterface(IID_IPersistFile, (void**)&ppf))) {
-                std::wstring lnk = std::wstring(desktop) + L"\\ToInet-MAX.lnk";
+                std::wstring lnk = std::wstring(desktop) + L"\\ToInet.lnk";
                 ppf->Save(lnk.c_str(), TRUE);
                 ppf->Release();
             }
@@ -496,6 +496,31 @@ void CreateDesktopShortcut() {
         }
     }
     CoUninitialize();
+}
+
+bool CreateEasyDesktopShortcut() {
+    bool ok = false;
+    CoInitialize(nullptr);
+    wchar_t desktop[MAX_PATH] = { 0 };
+    if (SHGetSpecialFolderPathW(nullptr, desktop, CSIDL_DESKTOPDIRECTORY, FALSE)) {
+        IShellLinkW* psl = nullptr;
+        if (SUCCEEDED(CoCreateInstance(CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER, IID_IShellLinkW, (void**)&psl))) {
+            psl->SetPath(GetAppPath().c_str());
+            psl->SetArguments(L"-easy");
+            psl->SetWorkingDirectory(GetBaseDir().c_str());
+            std::wstring ico = GetBaseDir() + L"\\icon.ico";
+            if (FileExistsW(ico)) psl->SetIconLocation(ico.c_str(), 0);
+            IPersistFile* ppf = nullptr;
+            if (SUCCEEDED(psl->QueryInterface(IID_IPersistFile, (void**)&ppf))) {
+                std::wstring lnk = std::wstring(desktop) + L"\\ToInet (Easy).lnk";
+                if (SUCCEEDED(ppf->Save(lnk.c_str(), TRUE))) ok = true;
+                ppf->Release();
+            }
+            psl->Release();
+        }
+    }
+    CoUninitialize();
+    return ok;
 }
 
 void OpenProjectFolder() {

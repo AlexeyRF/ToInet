@@ -1690,7 +1690,7 @@ static void ApplySelectedStrategy(const std::string& strat) {
 
     bool saved = SaveStrategyToConfigJson(finalParams);
     std::wstring msg = L"Стратегия выбрана и скопирована в буфер обмена!\n\nПараметры:\n" + Utf8ToUtf16(finalParams) + L"\n\n";
-    msg += saved ? L"Также параметры сохранены в конфигурацию ToInet-MAX." : L"Вы можете вставить команду в ярлык запуска zdpi.";
+    msg += saved ? L"Также параметры сохранены в конфигурацию ToInet." : L"Вы можете вставить команду в ярлык запуска zdpi.";
     MessageBoxW(g_hMainWnd, msg.c_str(), L"Стратегия применена", MB_ICONINFORMATION);
 }
 

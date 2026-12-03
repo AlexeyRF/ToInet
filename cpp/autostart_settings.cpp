@@ -59,7 +59,7 @@ static const LStr T_TOOL_TGWS           = { L"Telegram WS Proxy", L"Telegram WS 
 static const LStr T_TOOL_PROXIFIER      = { L"Внешний Proxifier (режим EMPTY)", L"External Proxifier (EMPTY mode)", L"Proxifier externe (mode EMPTY)" };
 static const LStr T_TOOL_EXT            = { L"Доп. программы", L"External Programs", L"Programmes additionnels" };
 
-static const LStr T_APP_AUTOSTART       = { L"Запускать ToInet-MAX при старте Windows", L"Start ToInet-MAX on Windows startup", L"Démarrer ToInet-MAX avec Windows" };
+static const LStr T_APP_AUTOSTART       = { L"Запускать ToInet при старте Windows", L"Start ToInet on Windows startup", L"Démarrer ToInet avec Windows" };
 static const LStr T_AUTO_LAST           = { L"Подключать последний режим при запуске", L"Connect last mode on start", L"Reconnecter le dernier mode au démarrage" };
 static const LStr T_TORRC_LABEL         = { L"Действие с torrc:", L"Action with torrc:", L"Action pour torrc :" };
 
@@ -307,7 +307,7 @@ static bool SetAutoRun(bool enable) {
     if (res != ERROR_SUCCESS) return false;
 
     if (enable) {
-        std::wstring exeTarget = g_rootDir + L"\\ToInet-MAX.exe";
+        std::wstring exeTarget = g_rootDir + L"\\ToInet.exe";
         std::wstring target;
         if (GetFileAttributesW(exeTarget.c_str()) != INVALID_FILE_ATTRIBUTES) {
             target = exeTarget;
@@ -323,9 +323,9 @@ static bool SetAutoRun(bool enable) {
             }
             target = batPath;
         }
-        res = RegSetValueExW(hKey, L"ToInet-MAX", 0, REG_SZ, (const BYTE*)target.c_str(), (DWORD)((target.length() + 1) * sizeof(wchar_t)));
+        res = RegSetValueExW(hKey, L"ToInet", 0, REG_SZ, (const BYTE*)target.c_str(), (DWORD)((target.length() + 1) * sizeof(wchar_t)));
     } else {
-        res = RegDeleteValueW(hKey, L"ToInet-MAX");
+        res = RegDeleteValueW(hKey, L"ToInet");
         if (res == ERROR_FILE_NOT_FOUND) res = ERROR_SUCCESS;
     }
 
