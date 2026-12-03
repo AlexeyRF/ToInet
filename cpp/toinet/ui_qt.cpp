@@ -2051,7 +2051,15 @@ bool InitTrayAndMainWindow(HINSTANCE, bool showMainOnStart) {
     g_tray->setContextMenu(g_trayMenu);
 
     QObject::connect(g_tray, &QSystemTrayIcon::activated, [](QSystemTrayIcon::ActivationReason r) {
-        if (r == QSystemTrayIcon::Trigger || r == QSystemTrayIcon::DoubleClick) ShowMainWindow();
+        if (r == QSystemTrayIcon::Trigger || r == QSystemTrayIcon::DoubleClick) {
+            std::string uiType = controller::ServiceController::Instance().config.getString("ui_type", "tray");
+            if (uiType == "window") {
+                ShowMainWindow();
+            } else {
+                RebuildTrayMenu();
+                g_trayMenu->popup(QCursor::pos());
+            }
+        }
     });
     g_tray->show();
 

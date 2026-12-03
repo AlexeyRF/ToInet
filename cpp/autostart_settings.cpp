@@ -452,6 +452,7 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
         HWND hGrpTools = CreateWindowExW(0, L"BUTTON", Tr(T_GROUP_TOOLS),
             WS_CHILD | WS_VISIBLE | BS_GROUPBOX,
             14, 10, 412, 145, hWnd, NULL, NULL, NULL);
+        SetWindowTheme(hGrpTools, L"", L"");
         SendMessageW(hGrpTools, WM_SETFONT, (WPARAM)g_hFontBold, TRUE);
 
         // Checkboxes in 2 columns:
@@ -496,6 +497,7 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
         HWND hGrpParams = CreateWindowExW(0, L"BUTTON", Tr(T_GROUP_PARAMS),
             WS_CHILD | WS_VISIBLE | BS_GROUPBOX,
             14, 165, 412, 140, hWnd, NULL, NULL, NULL);
+        SetWindowTheme(hGrpParams, L"", L"");
         SendMessageW(hGrpParams, WM_SETFONT, (WPARAM)g_hFontBold, TRUE);
 
         g_hChkAppAuto = CreateWindowExW(0, L"BUTTON", Tr(T_APP_AUTOSTART),

@@ -183,6 +183,12 @@ void ModeManager::StopInetcplProxy(const json::Value& cfg) {
     utils::Log("[MODE] Системный прокси InetCpl отключён");
 }
 
+void ModeManager::RestartInetcplProxy(const json::Value& cfg) {
+    StopInetcplProxy(cfg);
+    Sleep(300);
+    StartInetcplProxy(cfg);
+}
+
 bool ModeManager::StartSingboxTun(const json::Value& cfg) {
     if (IsTunRunning()) return true;
     std::wstring base = utils::GetBaseDir();
@@ -202,6 +208,12 @@ void ModeManager::StopSingboxTun() {
     utils::StopProcess(sbTunPi_);
     tunActive_ = false;
     utils::Log("[MODE] Sing-box TUN остановлен");
+}
+
+void ModeManager::RestartSingboxTun(const json::Value& cfg) {
+    StopSingboxTun();
+    Sleep(400);
+    StartSingboxTun(cfg);
 }
 
 bool ModeManager::StartProxifier() {
@@ -228,6 +240,12 @@ void ModeManager::StopProxifier() {
     utils::StopProcess(proxifierPi_);
     utils::KillProcessesByName(L"proxifier.exe");
     utils::Log("[MODE] Proxifier остановлен");
+}
+
+void ModeManager::RestartProxifier() {
+    StopProxifier();
+    Sleep(400);
+    StartProxifier();
 }
 
 // ============================================================================
@@ -295,6 +313,7 @@ void ServiceController::StartBackgroundProviders() {
 }
 
 void ServiceController::ToggleAll() {
+    utils::Log(std::string("[MODE] ToggleAll: текущее состояние=") + (proxyEnabled_ ? "ON" : "OFF") + ", режим=" + modeType_);
     if (!proxyEnabled_) {
         if (modeType_ == "evpn") {
             evpn.Start();
@@ -336,6 +355,7 @@ void ServiceController::ToggleInetcplRules() {
 }
 
 void ServiceController::SetModeType(const std::string& newMode) {
+    utils::Log("[MODE] Переключение режима: " + modeType_ + " -> " + newMode);
     modeType_ = newMode;
     config["mode_type"] = newMode;
     config::SaveConfig(config);
