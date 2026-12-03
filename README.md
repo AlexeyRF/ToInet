@@ -1,4 +1,4 @@
-# ToInet-CPP
+# ToInet
 
 <p align="center">
   <a href="#русский">Русский</a> •
@@ -10,7 +10,7 @@
 
 ## Русский
 
-**ToInet-CPP** — универсальный лаунчер и менеджер инструментов обхода сетевых ограничений для Windows.  
+**ToInet** — универсальный лаунчер и менеджер инструментов обхода сетевых ограничений для Windows.  
 Доступна также [версия для Android](https://github.com/AlexeyRF/ToInet-Mobile).
 
 Проект создан для свободного доступа в сеть и **максимальной экономии трафика вашего VPS**: ресурсоемкий контент (видеохостинги, стриминг, веб-серфинг) обходится локально или через бесплатные публичные шлюзы, а защищенный туннель к личному серверу задействуется только при реальной необходимости.
@@ -54,7 +54,7 @@
 
 ## English
 
-**ToInet-CPP** is an all-in-one anti-censorship launcher and network routing manager for Windows.  
+**ToInet** is an all-in-one anti-censorship launcher and network routing manager for Windows.  
 An [Android version](https://github.com/AlexeyRF/ToInet-Mobile) is also available.
 
 Engineered for open Internet access while **maximizing bandwidth savings on your personal VPS**: data-heavy traffic (video streaming, media, web surfing) is unblocked locally or via public gateways, reserving your private VPS tunnel only for essential needs.
@@ -96,7 +96,7 @@ Engineered for open Internet access while **maximizing bandwidth savings on your
 
 ## Français
 
-**ToInet-CPP** est un gestionnaire universel d'outils de contournement de la censure et de routage réseau pour Windows.  
+**ToInet** est un gestionnaire universel d'outils de contournement de la censure et de routage réseau pour Windows.  
 Une [version Android](https://github.com/AlexeyRF/ToInet-Mobile) est également disponible.
 
 Conçu pour restaurer un accès libre à Internet tout en **préservant au maximum le quota de bande passante de votre propre VPS** : les contenus volumineux (vidéos, streaming, web) sont débloqués localement ou via des passerelles publiques, tandis que le tunnel vers votre serveur privé n'est sollicité qu'en cas de réelle nécessité.
