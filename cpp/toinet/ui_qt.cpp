@@ -2048,10 +2048,9 @@ bool InitTrayAndMainWindow(HINSTANCE, bool showMainOnStart) {
         QMenu::item:selected { background-color: #005FB8; }
     )");
     QObject::connect(g_trayMenu, &QMenu::aboutToShow, []() { RebuildTrayMenu(); });
-    g_tray->setContextMenu(g_trayMenu);
 
     QObject::connect(g_tray, &QSystemTrayIcon::activated, [](QSystemTrayIcon::ActivationReason r) {
-        if (r == QSystemTrayIcon::Trigger || r == QSystemTrayIcon::DoubleClick) {
+        if (r == QSystemTrayIcon::Trigger || r == QSystemTrayIcon::DoubleClick || r == QSystemTrayIcon::Context) {
             std::string uiType = controller::ServiceController::Instance().config.getString("ui_type", "tray");
             if (uiType == "window") {
                 ShowMainWindow();

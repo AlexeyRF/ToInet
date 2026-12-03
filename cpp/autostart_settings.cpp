@@ -449,11 +449,14 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
             DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
 
         // 1. GroupBox: Tools (Left: 14, Top: 10, Width: 412, Height: 145)
-        HWND hGrpTools = CreateWindowExW(0, L"BUTTON", Tr(T_GROUP_TOOLS),
+        HWND hGrpTools = CreateWindowExW(0, L"BUTTON", L"",
             WS_CHILD | WS_VISIBLE | BS_GROUPBOX,
             14, 10, 412, 145, hWnd, NULL, NULL, NULL);
         SetWindowTheme(hGrpTools, L"", L"");
-        SendMessageW(hGrpTools, WM_SETFONT, (WPARAM)g_hFontBold, TRUE);
+        HWND hLblTools = CreateWindowExW(0, L"STATIC", Tr(T_GROUP_TOOLS),
+            WS_CHILD | WS_VISIBLE,
+            24, 2, 220, 18, hWnd, NULL, NULL, NULL);
+        SendMessageW(hLblTools, WM_SETFONT, (WPARAM)g_hFontBold, TRUE);
 
         // Checkboxes in 2 columns:
         // Col 0: X = 28, Width = 190
@@ -494,11 +497,14 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
         SendMessageW(g_hChkExt, WM_SETFONT, (WPARAM)g_hFontNormal, TRUE);
 
         // 2. GroupBox: Params (Left: 14, Top: 165, Width: 412, Height: 140)
-        HWND hGrpParams = CreateWindowExW(0, L"BUTTON", Tr(T_GROUP_PARAMS),
+        HWND hGrpParams = CreateWindowExW(0, L"BUTTON", L"",
             WS_CHILD | WS_VISIBLE | BS_GROUPBOX,
             14, 165, 412, 140, hWnd, NULL, NULL, NULL);
         SetWindowTheme(hGrpParams, L"", L"");
-        SendMessageW(hGrpParams, WM_SETFONT, (WPARAM)g_hFontBold, TRUE);
+        HWND hLblParams = CreateWindowExW(0, L"STATIC", Tr(T_GROUP_PARAMS),
+            WS_CHILD | WS_VISIBLE,
+            24, 157, 260, 18, hWnd, NULL, NULL, NULL);
+        SendMessageW(hLblParams, WM_SETFONT, (WPARAM)g_hFontBold, TRUE);
 
         g_hChkAppAuto = CreateWindowExW(0, L"BUTTON", Tr(T_APP_AUTOSTART),
             WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP,

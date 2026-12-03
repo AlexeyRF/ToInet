@@ -149,7 +149,14 @@ bool TorManager::GenerateTorrc() {
 
     std::wstring torrcPath = dataDir + L"\\torrc";
     std::string mode = config_.getString("recreate_torrc", "none");
-    if (mode == "none" && utils::FileExistsW(torrcPath)) return true;
+    if (mode == "none" && utils::FileExistsW(torrcPath)) {
+        std::string existing = utils::ReadFileUtf8(torrcPath);
+        std::string curBase = utils::Utf16ToUtf8(ReplaceBackslashes(base));
+        if (existing.find(curBase) != std::string::npos) {
+            return true;
+        }
+        utils::Log("[TOR Manager] Обнаружены устаревшие пути в torrc, пересоздаём для " + curBase);
+    }
 
     std::wstring bridgesPath = dataDir + L"\\bridges.txt";
     std::vector<std::string> bridges;
@@ -179,8 +186,8 @@ bool TorManager::GenerateTorrc() {
         ss << "UseBridges 1\n";
         for (const auto& b : bridges) ss << "Bridge " << b << "\n";
         if (utils::FileExistsW(lyrebird)) {
-            ss << "ClientTransportPlugin meek_lite,obfs2,obfs3,obfs4,scramblesuit,webtunnel exec \""
-               << utils::Utf16ToUtf8(ReplaceBackslashes(lyrebird)) << "\"\n";
+            ss << "ClientTransportPlugin meek_lite,obfs2,obfs3,obfs4,scramblesuit,webtunnel exec "
+               << utils::Utf16ToUtf8(ReplaceBackslashes(lyrebird)) << "\n";
         }
     }
     ss << "AvoidDiskWrites 1\nHardwareAccel 1\nClientOnly 1\nAutomapHostsOnResolve 1\nSafeLogging 1\n";
@@ -215,6 +222,44 @@ void TorManager::Stop() {
 }
 
 void TorManager::Restart() { Stop(); Sleep(800); Start(); }
+
+bool TorManager::NewCircuit() {
+    if (!IsRunning()) return false;
+    SOCKET s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    if (s == INVALID_SOCKET) return false;
+    DWORD tv = 2500;
+    setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, (const char*)&tv, sizeof(tv));
+    setsockopt(s, SOL_SOCKET, SO_SNDTIMEO, (const char*)&tv, sizeof(tv));
+    sockaddr_in addr = {};
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons((u_short)controlPort_);
+    inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr);
+    bool ok = false;
+    if (connect(s, (sockaddr*)&addr, sizeof(addr)) == 0) {
+        const char* auth = "AUTHENTICATE \"toinet\"\r\n";
+        send(s, auth, (int)strlen(auth), 0);
+        char buf[512] = {};
+        int n = recv(s, buf, sizeof(buf) - 1, 0);
+        if (n > 0 && strncmp(buf, "250", 3) == 0) {
+            const char* sig = "SIGNAL NEWNYM\r\n";
+            send(s, sig, (int)strlen(sig), 0);
+            memset(buf, 0, sizeof(buf));
+            n = recv(s, buf, sizeof(buf) - 1, 0);
+            if (n > 0 && strncmp(buf, "250", 3) == 0) {
+                ok = true;
+                utils::Log("[Tor] Запрошена новая цепь (NEWNYM)");
+            }
+        }
+        const char* quit = "QUIT\r\n";
+        send(s, quit, (int)strlen(quit), 0);
+    }
+    closesocket(s);
+    if (!ok) {
+        Restart();
+        ok = true;
+    }
+    return ok;
+}
 
 void TorManager::OpenEditBridges() {
     std::wstring exe = utils::GetBaseDir() + L"\\bin\\edit_bridges.exe";
@@ -393,6 +438,38 @@ void TgwsManager::Stop() {
 
 void TgwsManager::Restart() { Stop(); Sleep(500); Start(); }
 
+bool TgwsManager::IsGatikRunning() {
+    if (utils::IsProcessAlive(piGatik_.hProcess)) return true;
+    return utils::FindPidByExeName(L"gatik.exe") != 0 || utils::CheckPortOpen("127.0.0.1", 1777, 30);
+}
+
+bool TgwsManager::StartGatik() {
+    if (IsGatikRunning()) return true;
+    std::wstring base = utils::GetBaseDir();
+    std::wstring gatikExe = base + L"\\bin\\gatik.exe";
+    if (!utils::FileExistsW(gatikExe)) {
+        utils::Log("[Gatik] Ошибка: gatik.exe не найден");
+        return false;
+    }
+    if (utils::StartProcess(gatikExe, {}, base, true, piGatik_, "[Gatik]")) {
+        utils::Log("[Gatik] Умный шлюз Gatik запущен");
+        return true;
+    }
+    return false;
+}
+
+void TgwsManager::StopGatik() {
+    utils::StopProcess(piGatik_);
+    utils::KillProcessesByName(L"gatik.exe");
+    utils::Log("[Gatik] Остановлен");
+}
+
+void TgwsManager::RestartGatik() {
+    StopGatik();
+    Sleep(500);
+    StartGatik();
+}
+
 void TgwsManager::OpenSettings() {
     std::wstring exe = utils::GetBaseDir() + L"\\bin\\tgws_settings.exe";
     if (utils::FileExistsW(exe)) {
@@ -569,6 +646,8 @@ void EvpnManager::Stop() {
 }
 
 void EvpnManager::Restart() { Stop(); Sleep(500); Start(); }
+void EvpnManager::NextServer() { Restart(); }
+void EvpnManager::BlacklistCurrentServer() { Restart(); }
 
 // ============================================================================
 // ExtManager

@@ -226,10 +226,7 @@ bool ModeManager::StartProxifier() {
         utils::Log("[MODE] Proxifier.exe не найден");
         return false;
     }
-    std::wstring profile = base + L"\\Toinet.ppx";
-    std::vector<std::wstring> args;
-    if (utils::FileExistsW(profile)) args.push_back(profile);
-    if (utils::StartProcess(exe, args, base, false, proxifierPi_)) {
+    if (utils::StartProcess(exe, {}, base, false, proxifierPi_)) {
         utils::Log("[MODE] Proxifier запущен");
         return true;
     }
@@ -292,24 +289,30 @@ void ServiceController::UpdateStatus() {
 
 void ServiceController::StartBackgroundProviders() {
     ReloadConfig();
-    byedpi.Start();
-    tor.Start();
-    opera.Start();
-    if (utils::GetLanguage() != utils::Lang::EN || config.getBool("enable_ru_features", false)) {
+    auto hasTool = [&](const std::string& name) -> bool {
+        const json::Value& tools = config.get("autostart_tools");
+        if (!tools.isArray()) return true;
+        for (const auto& t : tools.arrVal) {
+            if (t.asString() == name) return true;
+        }
+        return false;
+    };
+
+    if (hasTool("byedpi")) byedpi.Start();
+    if (hasTool("tor")) tor.Start();
+    if (hasTool("opera")) opera.Start();
+    if (hasTool("tgws") && (utils::GetLanguage() != utils::Lang::EN || config.getBool("enable_ru_features", false))) {
         tgws.Start();
     }
-    std::string sshHost = utils::TrimA(config.getString("ssh_host", ""));
-    std::string sshUser = utils::TrimA(config.getString("ssh_user", ""));
-    if (!sshHost.empty() && !sshUser.empty()) {
-        ssh.Start(true);
-    }
-    const json::Value& tools = config.get("autostart_tools");
-    if (tools.isArray()) {
-        for (const auto& t : tools.arrVal) {
-            if (t.asString() == "vless") vless.Start();
-            else if (t.asString() == "ext") ext.StartAll();
+    if (hasTool("ssh")) {
+        std::string sshHost = utils::TrimA(config.getString("ssh_host", ""));
+        std::string sshUser = utils::TrimA(config.getString("ssh_user", ""));
+        if (!sshHost.empty() && !sshUser.empty()) {
+            ssh.Start(true);
         }
     }
+    if (hasTool("vless")) vless.Start();
+    if (hasTool("ext")) ext.StartAll();
 }
 
 void ServiceController::ToggleAll() {
