@@ -1,4 +1,4 @@
-# ToInet-MAX
+# ToInet-CPP
 
 <p align="center">
   <a href="#русский">Русский</a> •
@@ -10,7 +10,7 @@
 
 ## Русский
 
-**ToInet-MAX** — универсальный лаунчер и менеджер инструментов обхода сетевых ограничений для Windows.  
+**ToInet-CPP** — универсальный лаунчер и менеджер инструментов обхода сетевых ограничений для Windows.  
 Доступна также [версия для Android](https://github.com/AlexeyRF/ToInet-Mobile).
 
 Проект создан для свободного доступа в сеть и **максимальной экономии трафика вашего VPS**: ресурсоемкий контент (видеохостинги, стриминг, веб-серфинг) обходится локально или через бесплатные публичные шлюзы, а защищенный туннель к личному серверу задействуется только при реальной необходимости.
@@ -26,9 +26,8 @@
 
 ### Как запускать
 
-* **One-File версия:** запустите `ToInet-MAX-one_file_amd64.exe` (всё включено в один исполняемый файл, установка не требуется).
+* **One-File версия:** запустите `ToInet-CPP-one_file_amd64.exe` (всё включено в один исполняемый файл, установка не требуется).
 * **Portable-версия:** запустите `ToInet.exe` внутри распакованной папки релиза.
-* **Из исходников (Python 3.8 – 3.14+):** запустите `launch.bat` или `main.pyw` — все необходимые зависимости (PySide6, requests, cryptography и др.) установятся автоматически при первом старте.
 
 ### Авторы используемых средств обхода
 
@@ -55,7 +54,7 @@
 
 ## English
 
-**ToInet-MAX** is an all-in-one anti-censorship launcher and network routing manager for Windows.  
+**ToInet-CPP** is an all-in-one anti-censorship launcher and network routing manager for Windows.  
 An [Android version](https://github.com/AlexeyRF/ToInet-Mobile) is also available.
 
 Engineered for open Internet access while **maximizing bandwidth savings on your personal VPS**: data-heavy traffic (video streaming, media, web surfing) is unblocked locally or via public gateways, reserving your private VPS tunnel only for essential needs.
@@ -71,9 +70,8 @@ Engineered for open Internet access while **maximizing bandwidth savings on your
 
 ### How to Run
 
-* **One-File version:** Run `ToInet-MAX-one_file_amd64.exe` (all-in-one standalone executable, no installation needed).
+* **One-File version:** Run `ToInet-CPP-one_file_amd64.exe` (all-in-one standalone executable, no installation needed).
 * **Portable version:** Run `ToInet.exe` inside the extracted release folder.
-* **From source (Python 3.8 – 3.14+):** Run `launch.bat` or `main.pyw` — all required dependencies (PySide6, requests, cryptography, etc.) are installed automatically on first launch.
 
 ### Authors of Bypass Tools
 
@@ -98,7 +96,7 @@ Engineered for open Internet access while **maximizing bandwidth savings on your
 
 ## Français
 
-**ToInet-MAX** est un gestionnaire universel d'outils de contournement de la censure et de routage réseau pour Windows.  
+**ToInet-CPP** est un gestionnaire universel d'outils de contournement de la censure et de routage réseau pour Windows.  
 Une [version Android](https://github.com/AlexeyRF/ToInet-Mobile) est également disponible.
 
 Conçu pour restaurer un accès libre à Internet tout en **préservant au maximum le quota de bande passante de votre propre VPS** : les contenus volumineux (vidéos, streaming, web) sont débloqués localement ou via des passerelles publiques, tandis que le tunnel vers votre serveur privé n'est sollicité qu'en cas de réelle nécessité.
@@ -114,9 +112,8 @@ Conçu pour restaurer un accès libre à Internet tout en **préservant au maxim
 
 ### Comment lancer
 
-* **Version One-File :** Lancez `ToInet-MAX-one_file_amd64.exe` (exécutable unique autonome tout-en-un, aucune installation requise).
+* **Version One-File :** Lancez `ToInet-CPP-one_file_amd64.exe` (exécutable unique autonome tout-en-un, aucune installation requise).
 * **Version portable :** Lancez `ToInet.exe` dans le dossier extrait de la version publiée.
-* **Depuis les sources (Python 3.8 – 3.14+) :** Lancez simplement `launch.bat` ou `main.pyw` — toutes les dépendances requises (PySide6, requests, cryptography, etc.) s'installent automatiquement au premier lancement.
 
 ### Auteurs des outils de contournement utilisés
 
