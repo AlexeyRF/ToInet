@@ -332,6 +332,21 @@ HWND MakeCtrl(HWND parent, const wchar_t* cls, const wchar_t* text, DWORD style,
     return ctrl;
 }
 
+void MakeGroupBox(HWND parent, const wchar_t* title, int x, int y, int w, int h) {
+    if (g_dark) {
+        MakeCtrl(parent, L"BUTTON", L"", BS_GROUPBOX, x, y, w, h, 0);
+        HDC hdc = GetDC(parent);
+        HFONT oldF = reinterpret_cast<HFONT>(SelectObject(hdc, g_font));
+        SIZE sz{};
+        GetTextExtentPoint32W(hdc, title, static_cast<int>(wcslen(title)), &sz);
+        SelectObject(hdc, oldF);
+        ReleaseDC(parent, hdc);
+        MakeCtrl(parent, L"STATIC", title, 0, x + 10, y - 1, sz.cx + 8, 16, 0);
+    } else {
+        MakeCtrl(parent, L"BUTTON", title, BS_GROUPBOX, x, y, w, h, 0);
+    }
+}
+
 HWND MakeEdit(HWND parent, const wchar_t* text, DWORD style, int x, int y, int w, int h, int id) {
     HWND ctrl = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", text, WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL | style,
                                 x, y, w, h, parent, reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),
@@ -369,7 +384,7 @@ LRESULT CALLBACK AdvDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     switch (msg) {
         case WM_CREATE: {
             ApplyDarkTitleBar(hwnd);
-            MakeCtrl(hwnd, L"BUTTON", g_langEn ? L"Servers" : L"Серверы", BS_GROUPBOX, 12, 10, 400, 180, 0);
+            MakeGroupBox(hwnd, g_langEn ? L"Servers" : L"Серверы", 12, 10, 400, 180);
             MakeCtrl(hwnd, L"STATIC", g_langEn ? L"Type" : L"Тип", 0, 26, 32, 65, 18, 0);
             MakeCtrl(hwnd, L"STATIC", g_langEn ? L"Proxy address to use" : L"Адрес прокси-сервера", 0, 100, 32, 200, 18, 0);
             MakeCtrl(hwnd, L"STATIC", g_langEn ? L"Port" : L"Порт", 0, 322, 32, 70, 18, 0);
@@ -392,7 +407,7 @@ LRESULT CALLBACK AdvDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                                     BS_AUTOCHECKBOX | WS_TABSTOP, 100, 166, 296, 20, ID_ADV_CHK_SAME);
             SendMessageW(chkSame, BM_SETCHECK, g_state.sameForAll ? BST_CHECKED : BST_UNCHECKED, 0);
 
-            MakeCtrl(hwnd, L"BUTTON", g_langEn ? L"Exceptions" : L"Исключения", BS_GROUPBOX, 12, 198, 400, 132, 0);
+            MakeGroupBox(hwnd, g_langEn ? L"Exceptions" : L"Исключения", 12, 198, 400, 132);
             MakeCtrl(hwnd, L"STATIC",
                      g_langEn ? L"Do not use proxy server for addresses beginning with:" : L"Не использовать прокси-сервер для адресов, начинающихся с:",
                      0, 26, 220, 370, 20, 0);
@@ -504,8 +519,7 @@ LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) 
             ApplyDarkTitleBar(hwnd);
 
             // Group 1: Автоматическая настройка
-            MakeCtrl(hwnd, L"BUTTON", g_langEn ? L"Automatic configuration" : L"Автоматическая настройка",
-                     BS_GROUPBOX, 14, 12, 412, 134, 0);
+            MakeGroupBox(hwnd, g_langEn ? L"Automatic configuration" : L"Автоматическая настройка", 14, 12, 412, 134);
             MakeCtrl(hwnd, L"STATIC",
                      g_langEn ? L"Automatic configuration may override manual settings. To ensure the use of manual settings, disable automatic configuration."
                               : L"Чтобы использовать установленные вручную параметры, отключите автоматическую настройку.",
@@ -525,8 +539,7 @@ LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) 
             MakeEdit(hwnd, g_state.autoConfigUrl.c_str(), 0, 102, 115, 310, 22, ID_EDT_AUTOCONFIG);
 
             // Group 2: Прокси-сервер
-            MakeCtrl(hwnd, L"BUTTON", g_langEn ? L"Proxy server" : L"Прокси-сервер",
-                     BS_GROUPBOX, 14, 156, 412, 136, 0);
+            MakeGroupBox(hwnd, g_langEn ? L"Proxy server" : L"Прокси-сервер", 14, 156, 412, 136);
 
             HWND chkProxy = MakeCtrl(hwnd, L"BUTTON",
                                      g_langEn ? L"Use a proxy server for your LAN (These settings will not apply to dial-up or VPN connections)."
@@ -537,8 +550,8 @@ LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) 
             MakeCtrl(hwnd, L"STATIC", g_langEn ? L"Address:" : L"Адрес:", 0, 46, 223, 50, 18, 0);
             MakeEdit(hwnd, g_state.httpHost.c_str(), 0, 98, 220, 116, 22, ID_EDT_MAIN_HOST);
             MakeCtrl(hwnd, L"STATIC", g_langEn ? L"Port:" : L"Порт:", 0, 220, 223, 38, 18, 0);
-            MakeEdit(hwnd, g_state.httpPort.c_str(), ES_NUMBER, 260, 220, 56, 22, ID_EDT_MAIN_PORT);
-            MakeCtrl(hwnd, L"BUTTON", g_langEn ? L"Advanced" : L"Дополнительно", WS_TABSTOP, 324, 219, 92, 24, ID_BTN_ADVANCED);
+            MakeEdit(hwnd, g_state.httpPort.c_str(), ES_NUMBER, 256, 220, 52, 22, ID_EDT_MAIN_PORT);
+            MakeCtrl(hwnd, L"BUTTON", g_langEn ? L"Advanced" : L"Дополнительно", WS_TABSTOP, 314, 219, 102, 24, ID_BTN_ADVANCED);
 
             HWND chkBypass = MakeCtrl(hwnd, L"BUTTON",
                                       g_langEn ? L"Bypass proxy server for local addresses" : L"Не использовать прокси-сервер для локальных адресов",
