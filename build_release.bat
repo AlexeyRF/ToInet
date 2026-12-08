@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 > nul
 echo ==================================================
-echo   ToInet-MAX: Обычная сборка релизов
+echo   ToInet-CPP: Сборка C++ релизов (Portable + One-File)
 echo ==================================================
 cd /d "%~dp0"
-python build/build_release.py
+powershell -NoProfile -ExecutionPolicy Bypass -File "build\build_cpp_release.ps1"
 if %ERRORLEVEL% NEQ 0 (
     echo.
     echo [ОШИБКА] Сборка завершилась с ошибкой!
@@ -12,5 +12,5 @@ if %ERRORLEVEL% NEQ 0 (
     exit /b %ERRORLEVEL%
 )
 echo.
-echo [ГОТОВО] Сборка успешно завершена! Файлы и архивы в папке build\releases\
+echo [ГОТОВО] Файлы в папке build\releases\
 pause
