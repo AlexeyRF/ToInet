@@ -528,7 +528,12 @@ void OpenProjectFolder() {
 }
 
 void OpenBrowserProperties() {
-    ShellExecuteW(nullptr, L"open", L"rundll32.exe", L"shell32.dll,Control_RunDLL inetcpl.cpl,,4", nullptr, SW_SHOWNORMAL);
+    std::wstring exe = GetBaseDir() + L"\\bin\\proxy_settings.exe";
+    if (FileExistsW(exe)) {
+        ShellExecuteW(nullptr, L"open", exe.c_str(), nullptr, GetBaseDir().c_str(), SW_SHOWNORMAL);
+    } else {
+        ShellExecuteW(nullptr, L"open", L"rundll32.exe", L"shell32.dll,Control_RunDLL inetcpl.cpl,,4", nullptr, SW_SHOWNORMAL);
+    }
 }
 
 void CopyToClipboard(const std::wstring& text) {

@@ -46,6 +46,8 @@ if not "%VS_VCVARS%"=="" (
     cl.exe /nologo /O2 /EHsc /W3 /std:c++17 /utf-8 /DUNICODE /D_UNICODE /Fo:"%~dp0rules_editor.obj" "%~dp0rules_editor.cpp" /Fe:"%~dp0..\bin\rules_editor.exe" /link user32.lib gdi32.lib comdlg32.lib comctl32.lib dwmapi.lib uxtheme.lib shell32.lib /SUBSYSTEM:WINDOWS
     echo Compiling autostart_settings.exe...
     cl.exe /nologo /O2 /EHsc /W3 /std:c++17 /utf-8 /DUNICODE /D_UNICODE /Fo:"%~dp0autostart_settings.obj" "%~dp0autostart_settings.cpp" /Fe:"%~dp0..\bin\autostart_settings.exe" /link user32.lib gdi32.lib comdlg32.lib comctl32.lib dwmapi.lib uxtheme.lib advapi32.lib shell32.lib /SUBSYSTEM:WINDOWS
+    echo Compiling proxy_settings.exe...
+    cl.exe /nologo /O2 /EHsc /W3 /std:c++17 /utf-8 /DUNICODE /D_UNICODE /Fo:"%~dp0proxy_settings.obj" "%~dp0proxy_settings.cpp" /Fe:"%~dp0..\bin\proxy_settings.exe" /link user32.lib gdi32.lib comctl32.lib dwmapi.lib uxtheme.lib advapi32.lib wininet.lib /SUBSYSTEM:WINDOWS
     echo Compiling tgws.exe...
     cl.exe /nologo /O2 /arch:AVX2 /EHsc /W3 /std:c++17 /Fo:"%~dp0tgws/" "%~dp0tgws\*.cpp" /Fe:"%~dp0..\bin\tgws.new.exe" /link ws2_32.lib secur32.lib crypt32.lib bcrypt.lib
     if exist "%~dp0..\bin\tgws.new.exe" (
@@ -69,7 +71,11 @@ if not "%VS_VCVARS%"=="" (
     echo Compiling maestro.exe...
     cl.exe /nologo /O2 /EHsc /W3 /std:c++17 /utf-8 /DUNICODE /D_UNICODE /I"%~dp0toinet" /Fo:"%~dp0toinet/" "%~dp0maestro.cpp" "%~dp0toinet\utils.cpp" "%~dp0toinet\config.cpp" /Fe:"%~dp0..\bin\maestro.exe" /link ws2_32.lib wininet.lib advapi32.lib ole32.lib user32.lib gdi32.lib comctl32.lib dwmapi.lib uxtheme.lib shell32.lib /SUBSYSTEM:WINDOWS
     echo Compiling ToInet.exe...
-    cl.exe /nologo /O2 /EHsc /W3 /std:c++17 /utf-8 /DUNICODE /D_UNICODE /I"%~dp0toinet" /Fo:"%~dp0toinet/" "%~dp0toinet\main.cpp" "%~dp0toinet\utils.cpp" "%~dp0toinet\config.cpp" "%~dp0toinet\managers.cpp" "%~dp0toinet\controller.cpp" "%~dp0toinet\ui.cpp" /Fe:"%~dp0..\ToInet.exe" /link ws2_32.lib wininet.lib advapi32.lib ole32.lib user32.lib gdi32.lib comctl32.lib dwmapi.lib uxtheme.lib shell32.lib /SUBSYSTEM:WINDOWS
+    if exist "C:\Qt\6.8.2\msvc2022_64\include\QtWidgets" (
+        cl.exe /nologo /O2 /EHsc /W3 /std:c++17 /Zc:__cplusplus /permissive- /utf-8 /DUNICODE /D_UNICODE /DQT_NO_DEBUG /I"%~dp0toinet" /I"C:\Qt\6.8.2\msvc2022_64\include" /I"C:\Qt\6.8.2\msvc2022_64\include\QtCore" /I"C:\Qt\6.8.2\msvc2022_64\include\QtGui" /I"C:\Qt\6.8.2\msvc2022_64\include\QtWidgets" /I"C:\Qt\6.8.2\msvc2022_64\include\QtNetwork" /Fo:"%~dp0toinet/" "%~dp0toinet\main.cpp" "%~dp0toinet\utils.cpp" "%~dp0toinet\config.cpp" "%~dp0toinet\managers.cpp" "%~dp0toinet\controller.cpp" "%~dp0toinet\ui_qt.cpp" /Fe:"%~dp0..\ToInet.exe" /link /LIBPATH:"C:\Qt\6.8.2\msvc2022_64\lib" Qt6Core.lib Qt6Gui.lib Qt6Widgets.lib Qt6Network.lib ws2_32.lib wininet.lib advapi32.lib ole32.lib user32.lib gdi32.lib comctl32.lib dwmapi.lib uxtheme.lib shell32.lib /SUBSYSTEM:WINDOWS
+    ) else (
+        cl.exe /nologo /O2 /EHsc /W3 /std:c++17 /utf-8 /DUNICODE /D_UNICODE /I"%~dp0toinet" /Fo:"%~dp0toinet/" "%~dp0toinet\main.cpp" "%~dp0toinet\utils.cpp" "%~dp0toinet\config.cpp" "%~dp0toinet\managers.cpp" "%~dp0toinet\controller.cpp" "%~dp0toinet\ui.cpp" /Fe:"%~dp0..\ToInet.exe" /link ws2_32.lib wininet.lib advapi32.lib ole32.lib user32.lib gdi32.lib comctl32.lib dwmapi.lib uxtheme.lib shell32.lib /SUBSYSTEM:WINDOWS
+    )
     del /q "%~dp0*.obj" "%~dp0toinet\*.obj" "%~dp0tgws\*.obj" "%~dp0ssh_tunnel\obj\*.obj" "%~dp0..\bin\*.lib" "%~dp0..\bin\*.exp" 2>nul
     del /q "%~dp0..\*.obj" "cpller.obj" "gatik.obj" "ssh_tunnel.obj" "programs_settings.obj" "tgws_settings.obj" "edit_bridges.obj" "ssh_settings.obj" "opera_settings.obj" "rules_editor.obj" "autostart_settings.obj" "tgws_accel.obj" "zdpi_ml_optimizer.obj" "app_log_window.obj" "byedpi_tester.obj" *.obj 2>nul
     echo Done!
@@ -89,6 +95,7 @@ if not "%VS_VCVARS%"=="" (
     g++ -O2 -std=c++17 -municode -mwindows "%~dp0opera_settings.cpp" -o "%~dp0..\bin\opera_settings.exe" -luser32 -lgdi32 -lcomdlg32 -lcomctl32 -ldwmapi -lshell32
     g++ -O2 -std=c++17 -municode -mwindows "%~dp0rules_editor.cpp" -o "%~dp0..\bin\rules_editor.exe" -luser32 -lgdi32 -lcomdlg32 -lcomctl32 -ldwmapi -luxtheme -lshell32
     g++ -O2 -std=c++17 -municode -mwindows "%~dp0autostart_settings.cpp" -o "%~dp0..\bin\autostart_settings.exe" -luser32 -lgdi32 -lcomdlg32 -lcomctl32 -ldwmapi -luxtheme -ladvapi32 -lshell32
+    g++ -O2 -std=c++17 -municode -mwindows "%~dp0proxy_settings.cpp" -o "%~dp0..\bin\proxy_settings.exe" -luser32 -lgdi32 -lcomctl32 -ldwmapi -luxtheme -ladvapi32 -lwininet
     g++ -O2 -std=c++17 "%~dp0zdpi_ml_optimizer.cpp" -o "%~dp0..\bin\zdpi_ml_optimizer.exe"
     g++ -O2 -std=c++17 -municode -mwindows "%~dp0app_log_window.cpp" -o "%~dp0..\bin\app_log_window.exe" -luser32 -lgdi32 -lcomctl32 -ldwmapi -luxtheme -lshell32
     g++ -O2 -std=c++17 -municode -mwindows "%~dp0byedpi_tester.cpp" -o "%~dp0..\bin\byedpi_tester.exe" -lws2_32 -lsecur32 -lcrypt32 -luser32 -lgdi32 -lcomdlg32 -lcomctl32 -ldwmapi -luxtheme -lshell32

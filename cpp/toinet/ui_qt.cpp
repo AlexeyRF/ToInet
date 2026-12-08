@@ -1465,13 +1465,13 @@ private:
         auto* uwLay = new QHBoxLayout(utilsWidget);
         uwLay->setContentsMargins(0, 0, 0, 0);
         uwLay->setSpacing(6);
-        uwLay->addWidget(makeActionBtn(QT(L"Очистить кэш", L"Clear Cache"), []() { utils::CleanDataDirectory(); }));
+        // uwLay->addWidget(makeActionBtn(QT(L"Очистить кэш", L"Clear Cache"), []() { utils::CleanDataDirectory(); }));
         uwLay->addWidget(makeActionBtn(QT(L"Папка проекта", L"Open Folder"), []() { utils::OpenProjectFolder(); }));
-        uwLay->addWidget(makeActionBtn(QT(L"Свойства браузера", L"Browser CPL"), []() { utils::OpenBrowserProperties(); }));
+        uwLay->addWidget(makeActionBtn(QT(L"Параметры прокси", L"Proxy Settings"), []() { utils::OpenBrowserProperties(); }));
         cLay->addWidget(new CardRow(
             QT(L"Служебные утилиты", L"Service Utilities"),
-            QT(L"Очистка временных файлов data, открытие папки программы и inetcpl.cpl.",
-               L"Clean data directory, open project directory, and browser properties."),
+            QT(L"Открытие папки программы и встроенных параметров прокси-сервера Windows.",
+               L"Open project directory and built-in Windows proxy settings."),
             utilsWidget));
 
         auto* shortcutBtn = makeActionBtn(QT(L"Создать ярлык", L"Create Shortcut"), []() { utils::CreateDesktopShortcut(); });
@@ -1954,15 +1954,21 @@ static void RebuildTrayMenu() {
     auto* sysMenu = g_trayMenu->addMenu(QT(L"Системные опции", L"System Options"));
     sysMenu->addAction(QT(L"Показать логи приложения", L"Show Application Logs"), []() { LaunchBin(L"app_log_window.exe"); });
     sysMenu->addAction(QT(L"Настройки автозапуска", L"Autostart Settings", L"Paramètres de démarrage"), []() { LaunchBin(L"autostart_settings.exe"); });
-    sysMenu->addAction(QT(L"Очистка кеша", L"Clear Cache", L"Vider le cache"), []() { utils::CleanDataDirectory(); });
+    // sysMenu->addAction(QT(L"Очистка кеша", L"Clear Cache", L"Vider le cache"), []() { utils::CleanDataDirectory(); });
     sysMenu->addAction(QT(L"Открыть папку проекта", L"Open Project Folder", L"Ouvrir le dossier du projet"), []() { utils::OpenProjectFolder(); });
     sysMenu->addAction(QT(L"Создать ярлык на рабочем столе", L"Create Desktop Shortcut", L"Créer un raccourci sur le bureau"), []() { utils::CreateDesktopShortcut(); });
-    sysMenu->addAction(QT(L"Открыть свойства браузера", L"Open Browser Properties"), []() { utils::OpenBrowserProperties(); });
+    sysMenu->addAction(QT(L"Параметры прокси-сервера", L"Proxy Settings"), []() { utils::OpenBrowserProperties(); });
 
-    auto* dnsMenu = sysMenu->addMenu(QT(L"Управление DNS (Требует прав Админа)", L"DNS Management (Requires Admin)"));
-    dnsMenu->addAction(QT(L"Установить Comms DNS (IPv4)", L"Set Comms DNS (IPv4)"), [&]() { sc.SetDns("comms"); });
-    dnsMenu->addSeparator();
-    dnsMenu->addAction(QT(L"Сбросить DNS (По умолчанию)", L"Reset DNS (Default)"), [&]() { sc.SetDns("reset"); });
+    static bool commsDnsActive = false;
+    sysMenu->addAction(
+        commsDnsActive
+            ? QT(L"Сбросить Comms DNS (По умолчанию)", L"Reset Comms DNS (Default)")
+            : QT(L"Установить Comms DNS (IPv4)", L"Set Comms DNS (IPv4)"),
+        [&]() {
+            commsDnsActive = !commsDnsActive;
+            sc.SetDns(commsDnsActive ? "comms" : "reset");
+            RebuildTrayMenu();
+        });
 
     auto* langMenu = sysMenu->addMenu(QT(L"Язык интерфейса", L"Language", L"Langue"));
     std::string curLang = sc.config.getString("language", "auto");
