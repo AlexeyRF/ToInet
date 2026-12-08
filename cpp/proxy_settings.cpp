@@ -326,9 +326,8 @@ HWND MakeCtrl(HWND parent, const wchar_t* cls, const wchar_t* text, DWORD style,
     HWND ctrl = CreateWindowExW(0, cls, text, WS_CHILD | WS_VISIBLE | style, x, y, w, h, parent,
                                 reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)), GetModuleHandleW(nullptr), nullptr);
     SendMessageW(ctrl, WM_SETFONT, reinterpret_cast<WPARAM>(g_font), TRUE);
-    if (g_dark && (wcscmp(cls, L"Button") == 0)) {
-        // Classic themed checkboxes/groupboxes look great with DarkMode_Explorer or standard theme
-        SetWindowTheme(ctrl, L"", L"");
+    if (g_dark && (wcscmp(cls, L"Button") == 0 || wcscmp(cls, L"BUTTON") == 0)) {
+        SetWindowTheme(ctrl, L"DarkMode_Explorer", nullptr);
     }
     return ctrl;
 }
@@ -338,6 +337,9 @@ HWND MakeEdit(HWND parent, const wchar_t* text, DWORD style, int x, int y, int w
                                 x, y, w, h, parent, reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),
                                 GetModuleHandleW(nullptr), nullptr);
     SendMessageW(ctrl, WM_SETFONT, reinterpret_cast<WPARAM>(g_font), TRUE);
+    if (g_dark) {
+        SetWindowTheme(ctrl, L"DarkMode_CFD", nullptr);
+    }
     return ctrl;
 }
 
@@ -405,6 +407,7 @@ LRESULT CALLBACK AdvDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             UpdateAdvDialogStates(hwnd);
             return 0;
         }
+        case WM_CTLCOLORDLG:
         case WM_CTLCOLORSTATIC:
         case WM_CTLCOLORBTN:
             if (g_dark) {
@@ -548,6 +551,7 @@ LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) 
             UpdateMainControlStates(hwnd);
             return 0;
         }
+        case WM_CTLCOLORDLG:
         case WM_CTLCOLORSTATIC:
         case WM_CTLCOLORBTN:
             if (g_dark) {
