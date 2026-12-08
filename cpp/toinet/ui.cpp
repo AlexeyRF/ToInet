@@ -43,7 +43,6 @@ enum {
     IDM_DNS_AUTO,
     IDM_SHOW_LOGS,
     IDM_AUTOSTART_GUI,
-    IDM_MAESTRO,
     IDM_RULES_EDITOR,
     IDM_CLEAR_CACHE,
     IDM_OPEN_FOLDER,
@@ -76,7 +75,6 @@ enum {
     IDC_SET_AUTOSTART,
     IDC_SET_RULES,
     IDC_SET_PROGRAMS,
-    IDC_SET_MAESTRO,
     IDC_SET_CACHE,
     IDC_SET_FOLDER,
     IDC_SET_SHORTCUT
@@ -192,7 +190,6 @@ static void ShowTrayContextMenu() {
     AppendMenuW(hSysMenu, MF_STRING, IDM_SHOW_LOGS, utils::T(L"Показать логи приложения", L"Show Application Logs").c_str());
     AppendMenuW(hSysMenu, MF_STRING, IDM_AUTOSTART_GUI, utils::T(L"Настройки автозапуска", L"Autostart Settings").c_str());
     AppendMenuW(hSysMenu, MF_STRING, IDM_RULES_EDITOR, utils::T(L"Редактор правил", L"Rules Editor").c_str());
-    AppendMenuW(hSysMenu, MF_STRING, IDM_MAESTRO, L"Maestro");
     AppendMenuW(hSysMenu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(hSysMenu, MF_STRING, IDM_CLEAR_CACHE, utils::T(L"Очистка кеша", L"Clear Cache").c_str());
     AppendMenuW(hSysMenu, MF_STRING, IDM_OPEN_FOLDER, utils::T(L"Открыть папку проекта", L"Open Project Folder").c_str());
@@ -352,7 +349,6 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
                 { L"Настройки автозапуска", IDC_SET_AUTOSTART },
                 { L"Редактор правил маршрутизации", IDC_SET_RULES },
                 { L"Доп. программы", IDC_SET_PROGRAMS },
-                { L"Запустить Maestro", IDC_SET_MAESTRO },
                 { L"Очистить кеш (data)", IDC_SET_CACHE },
                 { L"Открыть папку проекта", IDC_SET_FOLDER },
                 { L"Создать ярлык на рабочем столе", IDC_SET_SHORTCUT }
@@ -427,7 +423,6 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
             else if (id == IDM_AUTOSTART_GUI || id == IDC_SET_AUTOSTART) LaunchTool(L"autostart_settings.exe");
             else if (id == IDM_RULES_EDITOR || id == IDC_SET_RULES) LaunchTool(L"rules_editor.exe");
             else if (id == IDC_SET_PROGRAMS) LaunchTool(L"programs_settings.exe");
-            else if (id == IDM_MAESTRO || id == IDC_SET_MAESTRO) LaunchTool(L"maestro.exe");
             else if (id == IDM_CLEAR_CACHE || id == IDC_SET_CACHE) utils::CleanDataDirectory();
             else if (id == IDM_OPEN_FOLDER || id == IDC_SET_FOLDER) utils::OpenProjectFolder();
             else if (id == IDM_CREATE_SHORTCUT || id == IDC_SET_SHORTCUT) utils::CreateDesktopShortcut();

@@ -825,23 +825,18 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
         // Buttons (Y=442, H=34)
         g_hBtnAdd = CreateWindowExW(0, L"BUTTON", T_BTN_ADD.get(),
             WS_CHILD | WS_VISIBLE | BS_OWNERDRAW,
-            20, 442, 150, 34, hWnd, (HMENU)IDC_BTN_ADD, GetModuleHandle(NULL), NULL);
+            20, 442, 210, 34, hWnd, (HMENU)IDC_BTN_ADD, GetModuleHandle(NULL), NULL);
         SetWindowSubclass(g_hBtnAdd, ButtonSubclassProc, IDC_BTN_ADD, 0);
 
         g_hBtnReplace = CreateWindowExW(0, L"BUTTON", T_BTN_REPLACE.get(),
             WS_CHILD | WS_VISIBLE | BS_OWNERDRAW,
-            180, 442, 150, 34, hWnd, (HMENU)IDC_BTN_REPLACE, GetModuleHandle(NULL), NULL);
+            247, 442, 210, 34, hWnd, (HMENU)IDC_BTN_REPLACE, GetModuleHandle(NULL), NULL);
         SetWindowSubclass(g_hBtnReplace, ButtonSubclassProc, IDC_BTN_REPLACE, 0);
 
         g_hBtnUpdate = CreateWindowExW(0, L"BUTTON", T_BTN_UPDATE.get(),
             WS_CHILD | WS_VISIBLE | BS_OWNERDRAW,
-            342, 442, 170, 34, hWnd, (HMENU)IDC_BTN_UPDATE, GetModuleHandle(NULL), NULL);
+            474, 442, 210, 34, hWnd, (HMENU)IDC_BTN_UPDATE, GetModuleHandle(NULL), NULL);
         SetWindowSubclass(g_hBtnUpdate, ButtonSubclassProc, IDC_BTN_UPDATE, 0);
-
-        g_hBtnConfig = CreateWindowExW(0, L"BUTTON", T_BTN_CONFIG.get(),
-            WS_CHILD | WS_VISIBLE | BS_OWNERDRAW,
-            522, 442, 162, 34, hWnd, (HMENU)IDC_BTN_CONFIG, GetModuleHandle(NULL), NULL);
-        SetWindowSubclass(g_hBtnConfig, ButtonSubclassProc, IDC_BTN_CONFIG, 0);
 
         // Clear button (Y=488, H=30, Centered)
         g_hBtnClear = CreateWindowExW(0, L"BUTTON", T_BTN_CLEAR.get(),
@@ -881,8 +876,6 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
             ReplaceBridges();
         } else if (id == IDC_BTN_UPDATE) {
             UpdateConfig();
-        } else if (id == IDC_BTN_CONFIG) {
-            ConfigureTor();
         } else if (id == IDC_BTN_CLEAR) {
             ClearInputText();
         }

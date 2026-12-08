@@ -1105,7 +1105,6 @@ private:
 
         // 2. Tor
         auto* torBridgesBtn = makeProvBtn(QT(L"Редактор мостов", L"Bridges Config"), []() { LaunchBin(L"edit_bridges.exe"); });
-        auto* torTorrcBtn = makeProvBtn(QT(L"Конфигуратор torrc (Maestro)", L"Torrc Config (Maestro)", L"Config torrc (Maestro)"), []() { LaunchBin(L"maestro.exe"); });
         auto* torTgBtn = makeMiniTgBtn(QT(L"Добавить Tor в Telegram (9853)", L"Add Tor to Telegram (9853)"), []() {
             OpenTgLink(L"tg://socks?server=127.0.0.1&port=9853");
         });
@@ -1127,7 +1126,7 @@ private:
             QT(L"Порт 9853 / HTTP 9854", L"Port 9853 / HTTP 9854"),
             QT(L"Анонимная многоузловая луковая сеть. Поддержка мостов obfs4, snowflake, webtunnel.",
                L"Anonymous multi-hop onion routing network with obfs4, snowflake, and webtunnel bridge support."),
-            { torBridgesBtn, torTorrcBtn }, torRestartBtn_, torToggleBtn_, torTgBtn).card);
+            { torBridgesBtn }, torRestartBtn_, torToggleBtn_, torTgBtn).card);
 
         // 3. Opera Proxy
         auto* operaCfgBtn = makeProvBtn(QT(L"Настройки operaproxy", L"Opera Proxy Settings", L"Paramètres Opera Proxy"), []() {
