@@ -23,6 +23,7 @@
 * **Opera Proxy:** быстрый прокси-туннель через распределенную инфраструктуру Opera.
 * **EVPN (sing-box):** современные протоколы (VLESS Reality, Trojan) с поддержкой подписок.
 * **SSH SOCKS5 Туннель:** защищенное подключение к собственному VPS на базе собственного автономного SSH-2 клиента и SOCKS5-прокси на чистом C++ без зависимости от OpenSSH.
+* **Проксирование pip (PyPI):** автоматическая настройка `%APPDATA%\pip\pip.ini` через выбранный провайдер (`zDPI`, `Tor`, `Opera Proxy`, `SSH`, `VLESS`) в окне настроек и в расширенном меню трея для ускорения и разблокировки установки Python-пакетов.
 
 ### Как запускать
 
@@ -67,6 +68,7 @@ Engineered for open Internet access while **maximizing bandwidth savings on your
 * **Opera Proxy:** Fast proxy tunnel utilizing Opera's distributed infrastructure.
 * **EVPN (sing-box):** Modern anti-censorship protocols (VLESS Reality, Trojan) with subscription support.
 * **SSH SOCKS5 Tunnel:** Secure dynamic VPS connection powered by a standalone pure C++ SSH-2 client and SOCKS5 proxy (X25519, AES-CTR, HMAC-SHA2 via Windows CNG) with zero OpenSSH dependency.
+* **pip (PyPI) Proxying:** Automatic `%APPDATA%\pip\pip.ini` configuration via a selected provider (`zDPI`, `Tor`, `Opera Proxy`, `SSH`, `VLESS`) in both the Settings window and the advanced tray menu to accelerate and unblock Python package installations.
 
 ### How to Run
 
@@ -109,6 +111,7 @@ Conçu pour restaurer un accès libre à Internet tout en **préservant au maxim
 * **Opera Proxy :** Tunnel proxy rapide s'appuyant sur l'infrastructure distribuée d'Opera.
 * **EVPN (sing-box) :** Protocoles récents (VLESS Reality, Trojan) avec prise en charge des abonnements.
 * **Tunnel SSH SOCKS5 :** Connexion sécurisée vers votre propre VPS via un client SSH-2 et proxy SOCKS5 autonome en C++ pur (X25519, AES-CTR, HMAC-SHA2 via Windows CNG), sans aucune dépendance à OpenSSH.
+* **Proxy pip (PyPI) :** Configuration automatique de `%APPDATA%\pip\pip.ini` via le fournisseur sélectionné (`zDPI`, `Tor`, `Opera Proxy`, `SSH`, `VLESS`) depuis la fenêtre des paramètres et le menu avancé de la barre d'état système pour accélérer et débloquer l'installation de paquets Python.
 
 ### Comment lancer
 
