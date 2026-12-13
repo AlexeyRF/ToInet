@@ -32,6 +32,7 @@ public:
     bool Start();
     void Stop();
     void Restart();
+    bool NewCircuit();
     int SocksPort() const { return socksPort_; }
     int HttpPort() const { return httpPort_; }
     void OpenEditBridges();
@@ -52,6 +53,10 @@ public:
     bool Start();
     void Stop();
     void Restart();
+    bool IsGatikRunning();
+    bool StartGatik();
+    void StopGatik();
+    void RestartGatik();
     void OpenSettings();
 private:
     json::Value config_;
@@ -66,6 +71,10 @@ public:
     bool Start(bool silentIfNotConfigured = false);
     void Stop();
     void Restart();
+    bool IsGatikRunning();
+    bool StartGatik();
+    void StopGatik();
+    void RestartGatik();
     void OpenSettings();
 private:
     json::Value config_;
@@ -80,6 +89,10 @@ public:
     bool Start();
     void Stop();
     void Restart();
+    bool IsGatikRunning();
+    bool StartGatik();
+    void StopGatik();
+    void RestartGatik();
     void OpenSettings();
 private:
     json::Value config_;
@@ -95,6 +108,10 @@ public:
     bool Start();
     void Stop();
     void Restart();
+    bool IsGatikRunning();
+    bool StartGatik();
+    void StopGatik();
+    void RestartGatik();
     void OpenSettings();
 private:
     bool BuildSingBoxConfigFromVless(const std::string& link, const std::wstring& outPath);
@@ -110,6 +127,8 @@ public:
     bool Start();
     void Stop();
     void Restart();
+    void NextServer();
+    void BlacklistCurrentServer();
 private:
     json::Value config_;
     PROCESS_INFORMATION pi_ = {};

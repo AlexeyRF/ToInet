@@ -13,12 +13,15 @@ public:
 
     bool StartInetcplProxy(const json::Value& cfg);
     void StopInetcplProxy(const json::Value& cfg);
+    void RestartInetcplProxy(const json::Value& cfg);
 
     bool StartSingboxTun(const json::Value& cfg);
     void StopSingboxTun();
+    void RestartSingboxTun(const json::Value& cfg);
 
     bool StartProxifier();
     void StopProxifier();
+    void RestartProxifier();
 
     void RunCpller(int port, int flag);
 

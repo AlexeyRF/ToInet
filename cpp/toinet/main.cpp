@@ -44,14 +44,10 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR, int) {
         sc.ToggleAll();
     }
 
-    MSG msg;
-    while (GetMessageW(&msg, nullptr, 0, 0)) {
-        TranslateMessage(&msg);
-        DispatchMessageW(&msg);
-    }
+    int rc = ui::RunEventLoop();
 
     ui::CleanupTray();
     WSACleanup();
     if (hMutex) CloseHandle(hMutex);
-    return (int)msg.wParam;
+    return rc;
 }
