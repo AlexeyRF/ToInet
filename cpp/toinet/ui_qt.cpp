@@ -94,6 +94,66 @@ static QTimer* g_timer = nullptr;
 static bool g_simpleMode = true;
 static void RebuildTrayMenu();
 
+struct PipOption {
+    const char* val;
+    QString label;
+};
+
+static std::vector<PipOption> GetPipOptions(const json::Value& cfg) {
+    int sshPortVal = cfg.getInt("ssh_socks_port", 1770);
+    return {
+        { "none", QT(L"Нет (Отключено)", L"None (Disabled)", L"Aucun (Désactivé)") },
+        { "byedpi", "zDPI (1781)" },
+        { "tor", "Tor (9853)" },
+        { "opera", "Opera Proxy (1785)" },
+        { "ssh", QString("SSH (%1)").arg(sshPortVal) },
+        { "vless", "VLESS (1790)" }
+    };
+}
+
+static std::string GetCurrentPipProvider(const json::Value& cfg) {
+    std::string curPip = cfg.getString("pip_provider", "");
+    if (curPip.empty()) {
+        if (cfg.getBool("byedpi_pip_enabled", false)) {
+            curPip = cfg.getBool("byedpi_pip_use_tor", false) ? "tor" : "byedpi";
+        } else {
+            curPip = "none";
+        }
+    }
+    return curPip;
+}
+
+static void ApplyPipProvider(const std::string& prov) {
+    auto& ctrl = controller::ServiceController::Instance();
+    ctrl.config["pip_provider"] = prov;
+    if (prov == "none") {
+        ctrl.config["byedpi_pip_enabled"] = false;
+        ctrl.config["byedpi_pip_use_tor"] = false;
+        managers::ClearPipProxy();
+        ctrl.pipByeDpi.Stop();
+    } else if (prov == "byedpi") {
+        ctrl.config["byedpi_pip_enabled"] = true;
+        ctrl.config["byedpi_pip_use_tor"] = false;
+        ctrl.pipByeDpi.Start();
+        managers::SetPipProxy("http://127.0.0.1:1781");
+    } else if (prov == "tor") {
+        ctrl.config["byedpi_pip_enabled"] = true;
+        ctrl.config["byedpi_pip_use_tor"] = true;
+        managers::SetPipProxy("socks5://127.0.0.1:9853");
+    } else if (prov == "opera") {
+        ctrl.config["byedpi_pip_enabled"] = true;
+        managers::SetPipProxy("http://127.0.0.1:1785");
+    } else if (prov == "ssh") {
+        ctrl.config["byedpi_pip_enabled"] = true;
+        int p = ctrl.config.getInt("ssh_socks_port", 1770);
+        managers::SetPipProxy("socks5://127.0.0.1:" + std::to_string(p));
+    } else if (prov == "vless") {
+        ctrl.config["byedpi_pip_enabled"] = true;
+        managers::SetPipProxy("socks5://127.0.0.1:1790");
+    }
+    config::SaveConfig(ctrl.config);
+}
+
 class PowerButton : public QPushButton {
 public:
     explicit PowerButton(QWidget* parent = nullptr) : QPushButton(parent) {
@@ -542,6 +602,21 @@ public:
         if (vlessCard_.card) vlessCard_.card->setVisible(curModeStr == "evpn");
         if (evpnSwitchBtn_) evpnSwitchBtn_->setVisible(curModeStr == "evpn" && evpnActive);
         if (evpnBanBtn_) evpnBanBtn_->setVisible(curModeStr == "evpn" && evpnActive);
+
+        if (pipCombo_) {
+            std::string curPip = GetCurrentPipProvider(sc.config);
+            int curIdx = pipCombo_->currentIndex();
+            if (curIdx < 0 || pipCombo_->itemData(curIdx).toString().toStdString() != curPip) {
+                pipCombo_->blockSignals(true);
+                for (int i = 0; i < pipCombo_->count(); ++i) {
+                    if (pipCombo_->itemData(i).toString().toStdString() == curPip) {
+                        pipCombo_->setCurrentIndex(i);
+                        break;
+                    }
+                }
+                pipCombo_->blockSignals(false);
+            }
+        }
 
         if (lastStyledMode_ != curModeStr) {
             lastStyledMode_ = curModeStr;
@@ -1354,11 +1429,11 @@ private:
 
         // Group 3: Pip (PyPI) Proxying
         addSec(QT(L"Проксирование pip (PyPI)", L"pip (PyPI) Proxying", L"Proxy pip (PyPI)"));
-        auto* pipCombo = new QComboBox();
-        pipCombo->setFixedWidth(160);
-        pipCombo->setFixedHeight(28);
-        pipCombo->setCursor(Qt::PointingHandCursor);
-        pipCombo->setStyleSheet(R"(
+        pipCombo_ = new QComboBox();
+        pipCombo_->setFixedWidth(160);
+        pipCombo_->setFixedHeight(28);
+        pipCombo_->setCursor(Qt::PointingHandCursor);
+        pipCombo_->setStyleSheet(R"(
             QComboBox {
                 background-color: #2b2b2b;
                 color: #FFFFFF;
@@ -1376,65 +1451,23 @@ private:
             }
         )");
 
-        int sshPortVal = sc.config.getInt("ssh_socks_port", 1770);
-        struct PipOpt { const char* val; QString label; };
-        std::vector<PipOpt> pipOpts = {
-            { "none", QT(L"Нет (Отключено)", L"None (Disabled)", L"Aucun (Désactivé)") },
-            { "byedpi", "zDPI (1781)" },
-            { "tor", "Tor (9853)" },
-            { "opera", "Opera Proxy (1785)" },
-            { "ssh", QString("SSH (%1)").arg(sshPortVal) },
-            { "vless", "VLESS (1790)" }
-        };
-        pipCombo->blockSignals(true);
+        auto pipOpts = GetPipOptions(sc.config);
+        pipCombo_->blockSignals(true);
         for (const auto& o : pipOpts) {
-            pipCombo->addItem(o.label, QString(o.val));
+            pipCombo_->addItem(o.label, QString(o.val));
         }
-        std::string curPip = sc.config.getString("pip_provider", "");
-        if (curPip.empty()) {
-            if (sc.config.getBool("byedpi_pip_enabled", false)) {
-                curPip = sc.config.getBool("byedpi_pip_use_tor", false) ? "tor" : "byedpi";
-            } else {
-                curPip = "none";
-            }
-        }
+        std::string curPip = GetCurrentPipProvider(sc.config);
         for (int i = 0; i < (int)pipOpts.size(); ++i) {
             if (curPip == pipOpts[i].val) {
-                pipCombo->setCurrentIndex(i);
+                pipCombo_->setCurrentIndex(i);
                 break;
             }
         }
-        pipCombo->blockSignals(false);
-        connect(pipCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [pipCombo](int idx) {
-            QString prov = pipCombo->itemData(idx).toString();
-            auto& ctrl = controller::ServiceController::Instance();
-            ctrl.config["pip_provider"] = prov.toStdString();
-            if (prov == "none") {
-                ctrl.config["byedpi_pip_enabled"] = false;
-                ctrl.config["byedpi_pip_use_tor"] = false;
-                managers::ClearPipProxy();
-                ctrl.pipByeDpi.Stop();
-            } else if (prov == "byedpi") {
-                ctrl.config["byedpi_pip_enabled"] = true;
-                ctrl.config["byedpi_pip_use_tor"] = false;
-                ctrl.pipByeDpi.Start();
-                managers::SetPipProxy("http://127.0.0.1:1781");
-            } else if (prov == "tor") {
-                ctrl.config["byedpi_pip_enabled"] = true;
-                ctrl.config["byedpi_pip_use_tor"] = true;
-                managers::SetPipProxy("socks5://127.0.0.1:9853");
-            } else if (prov == "opera") {
-                ctrl.config["byedpi_pip_enabled"] = true;
-                managers::SetPipProxy("http://127.0.0.1:1785");
-            } else if (prov == "ssh") {
-                ctrl.config["byedpi_pip_enabled"] = true;
-                int p = ctrl.config.getInt("ssh_socks_port", 1770);
-                managers::SetPipProxy("socks5://127.0.0.1:" + std::to_string(p));
-            } else if (prov == "vless") {
-                ctrl.config["byedpi_pip_enabled"] = true;
-                managers::SetPipProxy("socks5://127.0.0.1:1790");
-            }
-            config::SaveConfig(ctrl.config);
+        pipCombo_->blockSignals(false);
+        connect(pipCombo_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int idx) {
+            if (!pipCombo_) return;
+            QString prov = pipCombo_->itemData(idx).toString();
+            ApplyPipProvider(prov.toStdString());
             RebuildTrayMenu();
         });
         cLay->addWidget(new CardRow(
@@ -1442,7 +1475,7 @@ private:
             QT(L"Ускоряет и разблокирует загрузку и установку Python-пакетов через PyPI.",
                L"Accelerate and unblock Python package installations from PyPI.",
                L"Accélérer et débloquer les téléchargements de paquets Python depuis PyPI."),
-            pipCombo));
+            pipCombo_));
 
         // Group 4: System DNS
         addSec(QT(L"Системный DNS (требуются права администратора)", L"System DNS (Admin rights required)"));
@@ -1751,6 +1784,7 @@ private:
     ProviderCardRefs interceptorCard_;
 
     QSpinBox* inetcplPortSpin_ = nullptr;
+    QComboBox* pipCombo_ = nullptr;
 
     // Easy view widgets
     PowerButton* easyPowerBtn_ = nullptr;
@@ -1930,6 +1964,20 @@ static void RebuildTrayMenu() {
     }
     setMenu->addAction(QT(L"Настройки TUN", L"TUN Settings", L"Paramètres TUN"), []() { LaunchBin(L"rules_editor.exe"); });
     setMenu->addAction(QT(L"Пути программ", L"Program Paths", L"Chemins des programmes"), []() { LaunchBin(L"programs_settings.exe"); });
+
+    auto* pipMenu = g_trayMenu->addMenu(QT(L"Проксирование pip (PyPI)", L"pip (PyPI) Proxying", L"Proxy pip (PyPI)"));
+    std::string curPip = GetCurrentPipProvider(sc.config);
+    for (const auto& opt : GetPipOptions(sc.config)) {
+        auto* pAct = pipMenu->addAction(opt.label);
+        pAct->setCheckable(true);
+        pAct->setChecked(curPip == opt.val);
+        std::string valStr(opt.val);
+        QObject::connect(pAct, &QAction::triggered, [valStr]() {
+            ApplyPipProvider(valStr);
+            if (g_win) g_win->updateUiState();
+            RebuildTrayMenu();
+        });
+    }
 
     auto* tgMenu = g_trayMenu->addMenu(QT(L"Добавить в Telegram", L"Telegram Integration", L"Intégration Telegram"));
     if (ruFeatures) {
