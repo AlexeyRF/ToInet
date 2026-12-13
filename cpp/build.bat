@@ -39,7 +39,7 @@ if not "%VS_VCVARS%"=="" (
     echo Compiling edit_bridges.exe...
     cl.exe /nologo /O2 /EHsc /W3 /std:c++17 /utf-8 /DUNICODE /D_UNICODE /Fo:"%~dp0edit_bridges.obj" "%~dp0edit_bridges.cpp" /Fe:"%~dp0..\bin\edit_bridges.exe" /link user32.lib gdi32.lib comdlg32.lib comctl32.lib dwmapi.lib shell32.lib /SUBSYSTEM:WINDOWS
     echo Compiling ssh_settings.exe...
-    cl.exe /nologo /O2 /EHsc /W3 /std:c++17 /utf-8 /DUNICODE /D_UNICODE /Fo:"%~dp0ssh_settings.obj" "%~dp0ssh_settings.cpp" /Fe:"%~dp0..\bin\ssh_settings.exe" /link ws2_32.lib user32.lib gdi32.lib comdlg32.lib comctl32.lib dwmapi.lib shell32.lib /SUBSYSTEM:WINDOWS
+    cl.exe /nologo /O2 /EHsc /W3 /std:c++17 /utf-8 /DUNICODE /D_UNICODE /Fo:"%~dp0ssh_settings.obj" "%~dp0ssh_settings.cpp" /Fe:"%~dp0..\bin\ssh_settings.exe" /link ws2_32.lib user32.lib gdi32.lib comdlg32.lib comctl32.lib dwmapi.lib advapi32.lib shell32.lib /SUBSYSTEM:WINDOWS
     echo Compiling opera_settings.exe...
     cl.exe /nologo /O2 /EHsc /W3 /std:c++17 /utf-8 /DUNICODE /D_UNICODE /Fo:"%~dp0opera_settings.obj" "%~dp0opera_settings.cpp" /Fe:"%~dp0..\bin\opera_settings.exe" /link user32.lib gdi32.lib comdlg32.lib comctl32.lib dwmapi.lib shell32.lib /SUBSYSTEM:WINDOWS
     echo Compiling rules_editor.exe...
@@ -89,7 +89,7 @@ if not "%VS_VCVARS%"=="" (
     g++ -O2 -std=c++17 -municode -mwindows "%~dp0programs_settings.cpp" -o "%~dp0..\bin\programs_settings.exe" -luser32 -lgdi32 -lcomdlg32 -lcomctl32 -ldwmapi -lshell32
     g++ -O2 -std=c++17 -municode -mwindows "%~dp0tgws_settings.cpp" -o "%~dp0..\bin\tgws_settings.exe" -luser32 -lgdi32 -lcomdlg32 -lcomctl32 -ldwmapi -lshell32
     g++ -O2 -std=c++17 -municode -mwindows "%~dp0edit_bridges.cpp" -o "%~dp0..\bin\edit_bridges.exe" -luser32 -lgdi32 -lcomdlg32 -lcomctl32 -ldwmapi -lshell32
-    g++ -O2 -std=c++17 -municode -mwindows "%~dp0ssh_settings.cpp" -o "%~dp0..\bin\ssh_settings.exe" -lws2_32 -luser32 -lgdi32 -lcomdlg32 -lcomctl32 -ldwmapi -lshell32
+    g++ -O2 -std=c++17 -municode -mwindows "%~dp0ssh_settings.cpp" -o "%~dp0..\bin\ssh_settings.exe" -lws2_32 -luser32 -lgdi32 -lcomdlg32 -lcomctl32 -ldwmapi -ladvapi32 -lshell32
     g++ -O2 -std=c++17 -municode -mwindows "%~dp0opera_settings.cpp" -o "%~dp0..\bin\opera_settings.exe" -luser32 -lgdi32 -lcomdlg32 -lcomctl32 -ldwmapi -lshell32
     g++ -O2 -std=c++17 -municode -mwindows "%~dp0rules_editor.cpp" -o "%~dp0..\bin\rules_editor.exe" -luser32 -lgdi32 -lcomdlg32 -lcomctl32 -ldwmapi -luxtheme -lshell32
     g++ -O2 -std=c++17 -municode -mwindows "%~dp0autostart_settings.cpp" -o "%~dp0..\bin\autostart_settings.exe" -luser32 -lgdi32 -lcomdlg32 -lcomctl32 -ldwmapi -luxtheme -ladvapi32 -lshell32

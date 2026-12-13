@@ -361,18 +361,31 @@ bool SshManager::Start(bool silentIfNotConfigured) {
         L"--host", utils::Utf8ToUtf16(host),
         L"--port", std::to_wstring(port),
         L"--user", utils::Utf8ToUtf16(user),
-        L"--pass", utils::Utf8ToUtf16(pass),
         L"--bind", utils::Utf8ToUtf16(bindAddr),
         L"--socks-port", std::to_wstring(socksPort),
-        L"--reconnect-interval", std::to_wstring(recInt)
+        L"--interval", std::to_wstring(recInt)
     };
-    if (autoRec) args.push_back(L"--auto-reconnect");
+    if (!autoRec) args.push_back(L"--no-reconnect");
+
+    std::wstring keyFile;
+    if (!pass.empty()) {
+        std::wstring encHex;
+        if (!utils::PrepareEncryptedSshPassword(base, pass, encHex, keyFile)) {
+            utils::Log("[SSHTunnel] Ошибка шифрования пароля SSH.");
+            return false;
+        }
+        args.push_back(L"--enc-pass");
+        args.push_back(encHex);
+        args.push_back(L"--key-file");
+        args.push_back(keyFile);
+    }
 
     if (utils::StartProcess(exe, args, base + L"\\bin", true, pi_, "[SSHTunnel]")) {
         running_ = true;
         utils::Log("[SSHTunnel] Запущен на порту " + std::to_string(socksPort));
         return true;
     }
+    if (!keyFile.empty()) DeleteFileW(keyFile.c_str());
     return false;
 }
 

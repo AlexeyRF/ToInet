@@ -30,6 +30,7 @@ bool FileExistsW(const std::wstring& path);
 bool DirExistsW(const std::wstring& path);
 std::string ReadFileUtf8(const std::wstring& path);
 bool WriteFileUtf8(const std::wstring& path, const std::string& content);
+bool PrepareEncryptedSshPassword(const std::wstring& baseDir, const std::string& utf8Pass, std::wstring& outEncHex, std::wstring& outKeyFile);
 
 void InitLogging();
 void Log(const std::string& msg);
@@ -56,6 +57,7 @@ void DisableSystemProxy();
 bool SetAutorun(bool enable);
 bool IsAutorunEnabled();
 void CreateDesktopShortcut();
+bool CreateEasyDesktopShortcut();
 void OpenProjectFolder();
 void OpenBrowserProperties();
 void CopyToClipboard(const std::wstring& text);

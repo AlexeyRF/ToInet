@@ -5,6 +5,7 @@
 #include <wininet.h>
 #include <objbase.h>
 #include <shobjidl.h>
+#include <wincrypt.h>
 #include <fstream>
 #include <sstream>
 #include <mutex>
@@ -134,6 +135,55 @@ bool WriteFileUtf8(const std::wstring& path, const std::string& content) {
     if (!ofs.is_open()) return false;
     ofs.write(content.data(), content.size());
     return ofs.good();
+}
+
+bool PrepareEncryptedSshPassword(const std::wstring& baseDir, const std::string& utf8Pass, std::wstring& outEncHex, std::wstring& outKeyFile) {
+    outEncHex.clear();
+    outKeyFile.clear();
+    if (utf8Pass.empty()) return false;
+
+    uint8_t keyBytes[32] = {};
+    uint8_t idBytes[6] = {};
+    HCRYPTPROV hProv = 0;
+    if (!CryptAcquireContextW(&hProv, nullptr, nullptr, PROV_RSA_FULL, CRYPT_VERIFYCONTEXT)) {
+        return false;
+    }
+    BOOL ok1 = CryptGenRandom(hProv, sizeof(keyBytes), keyBytes);
+    BOOL ok2 = CryptGenRandom(hProv, sizeof(idBytes), idBytes);
+    CryptReleaseContext(hProv, 0);
+    if (!ok1 || !ok2) return false;
+
+    static const char kHex[] = "0123456789abcdef";
+    auto toHexA = [&](const uint8_t* data, size_t len) -> std::string {
+        std::string s;
+        s.reserve(len * 2);
+        for (size_t i = 0; i < len; ++i) {
+            s.push_back(kHex[(data[i] >> 4) & 0xF]);
+            s.push_back(kHex[data[i] & 0xF]);
+        }
+        return s;
+    };
+
+    std::wstring dataDir = baseDir + L"\\data";
+    std::wstring tempDir = dataDir + L"\\temp";
+    CreateDirectoryW(dataDir.c_str(), nullptr);
+    CreateDirectoryW(tempDir.c_str(), nullptr);
+
+    std::string idHex = toHexA(idBytes, sizeof(idBytes));
+    std::wstring keyPath = tempDir + L"\\.sk_" + Utf8ToUtf16(idHex) + L".key";
+    std::string keyHex = toHexA(keyBytes, sizeof(keyBytes));
+    if (!WriteFileUtf8(keyPath, keyHex)) {
+        return false;
+    }
+
+    std::vector<uint8_t> encBytes(utf8Pass.size());
+    for (size_t i = 0; i < utf8Pass.size(); ++i) {
+        encBytes[i] = static_cast<uint8_t>(utf8Pass[i]) ^ keyBytes[i % sizeof(keyBytes)];
+    }
+
+    outEncHex = Utf8ToUtf16(toHexA(encBytes.data(), encBytes.size()));
+    outKeyFile = keyPath;
+    return true;
 }
 
 void InitLogging() {

@@ -16,6 +16,7 @@
 #include <commctrl.h>
 #include <dwmapi.h>
 #include <shellapi.h>
+#include <wincrypt.h>
 #include <string>
 #include <vector>
 #include <fstream>
@@ -27,6 +28,7 @@
 #pragma comment(lib, "gdi32.lib")
 #pragma comment(lib, "comctl32.lib")
 #pragma comment(lib, "dwmapi.lib")
+#pragma comment(lib, "advapi32.lib")
 #pragma comment(lib, "shell32.lib")
 
 // Control IDs
@@ -390,10 +392,58 @@ bool StartTunnel(const std::wstring& host, int port, const std::wstring& user, c
         cmd += L" --no-reconnect";
     }
 
+    std::wstring keyFile;
     if (!pass.empty()) {
-        SetEnvironmentVariableW(L"TOINET_SSH_PASS", pass.c_str());
-    } else {
-        SetEnvironmentVariableW(L"TOINET_SSH_PASS", NULL);
+        int ulen = WideCharToMultiByte(CP_UTF8, 0, pass.c_str(), (int)pass.size(), nullptr, 0, nullptr, nullptr);
+        std::string passUtf8(ulen > 0 ? ulen : 0, '\0');
+        if (ulen > 0) WideCharToMultiByte(CP_UTF8, 0, pass.c_str(), (int)pass.size(), &passUtf8[0], ulen, nullptr, nullptr);
+
+        BYTE keyBytes[32] = {};
+        BYTE idBytes[6] = {};
+        HCRYPTPROV hProv = 0;
+        if (!CryptAcquireContextW(&hProv, nullptr, nullptr, PROV_RSA_FULL, CRYPT_VERIFYCONTEXT)) {
+            return false;
+        }
+        BOOL ok1 = CryptGenRandom(hProv, sizeof(keyBytes), keyBytes);
+        BOOL ok2 = CryptGenRandom(hProv, sizeof(idBytes), idBytes);
+        CryptReleaseContext(hProv, 0);
+        if (!ok1 || !ok2) return false;
+
+        static const wchar_t kHexW[] = L"0123456789abcdef";
+        auto toHexW = [&](const BYTE* data, size_t len) -> std::wstring {
+            std::wstring s;
+            s.reserve(len * 2);
+            for (size_t i = 0; i < len; ++i) {
+                s.push_back(kHexW[(data[i] >> 4) & 0xF]);
+                s.push_back(kHexW[data[i] & 0xF]);
+            }
+            return s;
+        };
+
+        std::wstring dataDir = g_rootDir + L"\\data";
+        std::wstring tempDir = dataDir + L"\\temp";
+        CreateDirectoryW(dataDir.c_str(), nullptr);
+        CreateDirectoryW(tempDir.c_str(), nullptr);
+
+        keyFile = tempDir + L"\\.sk_" + toHexW(idBytes, sizeof(idBytes)) + L".key";
+        static const char kHexA[] = "0123456789abcdef";
+        std::string keyHexA;
+        keyHexA.reserve(sizeof(keyBytes) * 2);
+        for (size_t i = 0; i < sizeof(keyBytes); ++i) {
+            keyHexA.push_back(kHexA[(keyBytes[i] >> 4) & 0xF]);
+            keyHexA.push_back(kHexA[keyBytes[i] & 0xF]);
+        }
+        std::ofstream kf(keyFile.c_str(), std::ios::binary);
+        if (!kf.is_open()) return false;
+        kf.write(keyHexA.data(), keyHexA.size());
+        kf.close();
+
+        std::vector<BYTE> encBytes(passUtf8.size());
+        for (size_t i = 0; i < passUtf8.size(); ++i) {
+            encBytes[i] = static_cast<BYTE>(passUtf8[i]) ^ keyBytes[i % sizeof(keyBytes)];
+        }
+        std::wstring encHex = toHexW(encBytes.data(), encBytes.size());
+        cmd += L" --enc-pass " + encHex + L" --key-file \"" + keyFile + L"\"";
     }
 
     STARTUPINFOW si = { sizeof(si) };
@@ -402,12 +452,12 @@ bool StartTunnel(const std::wstring& host, int port, const std::wstring& user, c
     cmdBuf.push_back(0);
 
     BOOL started = CreateProcessW(NULL, cmdBuf.data(), NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi);
-    SetEnvironmentVariableW(L"TOINET_SSH_PASS", NULL);
     if (started) {
         CloseHandle(pi.hProcess);
         CloseHandle(pi.hThread);
         return true;
     }
+    if (!keyFile.empty()) DeleteFileW(keyFile.c_str());
     return false;
 }
 
